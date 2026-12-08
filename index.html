@@ -23,6 +23,7 @@
       position: relative;
     }
 
+    /* Uçuşan Kalpler Arka Planı */
     .hearts-bg {
       position: fixed;
       inset: 0;
@@ -56,6 +57,7 @@
       border-radius: 24px;
     }
 
+    /* Giriş Ekranı */
     #login-screen {
       width: 90%;
       max-width: 380px;
@@ -93,17 +95,18 @@
 
     #login-error { color: #ff7b7b; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
 
+    /* Sohbet Ekranı */
     #chat-screen {
       display: none;
       width: 95%;
       max-width: 720px;
-      height: 90vh;
+      height: 92vh;
       flex-direction: column;
       overflow: hidden;
     }
 
     .chat-header {
-      padding: 16px 20px;
+      padding: 14px 20px;
       background: rgba(255, 77, 136, 0.15);
       border-bottom: 1px solid rgba(255, 130, 175, 0.2);
       display: flex;
@@ -111,7 +114,7 @@
       align-items: center;
     }
 
-    .chat-header h2 { font-size: 1.15rem; color: #ff9ec2; }
+    .chat-header h2 { font-size: 1.1rem; color: #ff9ec2; }
 
     .logout-btn {
       background: rgba(255, 255, 255, 0.12);
@@ -125,7 +128,7 @@
 
     #messages-container {
       flex: 1;
-      padding: 18px;
+      padding: 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -133,8 +136,8 @@
     }
 
     .msg {
-      max-width: 75%;
-      padding: 11px 15px;
+      max-width: 78%;
+      padding: 10px 14px;
       border-radius: 18px;
       font-size: 0.95rem;
       line-height: 1.4;
@@ -165,31 +168,34 @@
       display: block;
     }
 
-    .msg audio { max-width: 240px; height: 36px; margin-top: 6px; }
+    .msg audio { max-width: 230px; height: 36px; margin-top: 6px; }
 
     .chat-input-bar {
-      padding: 12px 16px;
+      padding: 10px 12px;
       background: rgba(0, 0, 0, 0.35);
       border-top: 1px solid rgba(255, 130, 175, 0.2);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .icon-btn {
       background: rgba(255, 77, 136, 0.2);
       border: 1px solid rgba(255, 133, 179, 0.3);
       color: #fff;
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       flex-shrink: 0;
+      transition: background 0.2s;
     }
+
+    .icon-btn:hover { background: rgba(255, 77, 136, 0.4); }
 
     .icon-btn.recording {
       background: #ff1e56;
@@ -204,7 +210,8 @@
 
     #msg-input {
       flex: 1;
-      padding: 11px 16px;
+      min-width: 0;
+      padding: 10px 14px;
       border-radius: 20px;
       border: 1px solid rgba(255, 133, 179, 0.3);
       background: rgba(255, 255, 255, 0.08);
@@ -214,18 +221,76 @@
     }
 
     #upload-status {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: #ff9ec2;
       text-align: center;
-      padding: 4px;
+      padding: 5px;
+      background: rgba(255, 77, 136, 0.12);
       display: none;
+    }
+
+    /* Kamera Çekim Penceresi (Modal) */
+    #camera-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(10, 2, 8, 0.92);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    #camera-preview {
+      width: 100%;
+      max-width: 480px;
+      max-height: 68vh;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 130, 175, 0.4);
+      background: #000;
+      object-fit: cover;
+    }
+
+    .camera-controls {
+      display: flex;
+      gap: 16px;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    .cam-action-btn {
+      padding: 12px 20px;
+      border-radius: 16px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    #snap-btn {
+      background: linear-gradient(135deg, #ff4d88, #d61c5e);
+      box-shadow: 0 4px 15px rgba(255, 77, 136, 0.4);
+    }
+
+    #switch-cam-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    #close-cam-btn {
+      background: rgba(255, 60, 60, 0.25);
+      border: 1px solid rgba(255, 100, 100, 0.35);
     }
   </style>
 </head>
 <body>
 
+  <!-- Uçuşan Kalpler -->
   <div class="hearts-bg" id="hearts-bg"></div>
 
+  <!-- Giriş Ekranı -->
   <div id="login-screen" class="glass-box">
     <h1>❤️ Özel Sohbetimiz ❤️</h1>
     <p>Sadece ikimize özel alan</p>
@@ -239,6 +304,7 @@
     <div id="login-error"></div>
   </div>
 
+  <!-- Sohbet Ekranı -->
   <div id="chat-screen" class="glass-box">
     <div class="chat-header">
       <h2 id="welcome-title">❤️ Arda & Yağmur</h2>
@@ -249,11 +315,30 @@
     <div id="upload-status">Yükleniyor, lütfen bekle...</div>
 
     <div class="chat-input-bar">
+      <!-- Galeriden Fotoğraf/Video Seçme -->
       <input type="file" id="media-input" accept="image/*,video/*" hidden />
-      <button class="icon-btn" id="media-btn" title="Fotoğraf veya Video Gönder">📷</button>
+      <button class="icon-btn" id="media-btn" title="Galeriden Fotoğraf veya Video Seç">🖼️</button>
+
+      <!-- Anlık Kamera İle Fotoğraf Çekme -->
+      <button class="icon-btn" id="camera-btn" title="Kamerayla Fotoğraf Çek">📸</button>
+
+      <!-- Ses Kaydı -->
       <button class="icon-btn" id="record-btn" title="Ses Kaydı Gönder">🎤</button>
+
+      <!-- Mesaj Yazma -->
       <input type="text" id="msg-input" placeholder="Mesajını yaz..." />
       <button class="icon-btn" id="send-btn" title="Gönder">➤</button>
+    </div>
+  </div>
+
+  <!-- Anlık Fotoğraf Çekme Ekranı -->
+  <div id="camera-modal">
+    <video id="camera-preview" autoplay playsinline></video>
+    <canvas id="camera-canvas" hidden></canvas>
+    <div class="camera-controls">
+      <button class="cam-action-btn" id="close-cam-btn">İptal</button>
+      <button class="cam-action-btn" id="switch-cam-btn">🔄 Çevir</button>
+      <button class="cam-action-btn" id="snap-btn">📸 Çek ve Gönder</button>
     </div>
   </div>
 
@@ -293,7 +378,7 @@
       heartsBg.appendChild(span);
     }
 
-    // Tek yönlü şifre özetleme (Kodda şifreler görünmez)
+    // Tek yönlü şifre özetleme
     function hashPassword(text) {
       let h = 5381n;
       for (let i = 0; i < text.length; i++) {
@@ -303,8 +388,8 @@
     }
 
     const USERS = {
-      yagmur: "210706793098",       // ardam
-      arda: "7573171043291644"      // yagmurum
+      yagmur: "210706793098",
+      arda: "7573171043291644"
     };
 
     let currentUser = localStorage.getItem("chat_user") || null;
@@ -421,20 +506,24 @@
       if (e.key === "Enter") sendText();
     });
 
-    async function uploadToCloudinary(fileOrBlob, fileName) {
+    // Cloudinary Yükleme Fonksiyonu
+    async function uploadToCloudinary(fileOrBlob, fileName, resourceType = "auto") {
       const formData = new FormData();
       formData.append("file", fileOrBlob, fileName);
       formData.append("upload_preset", UPLOAD_PRESET);
 
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, {
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${resourceType}/upload`, {
         method: "POST",
         body: formData
       });
       const data = await res.json();
-      if (!data.secure_url) throw new Error("Yükleme başarısız");
+      if (!data.secure_url) {
+        throw new Error(data.error ? data.error.message : "Yükleme başarısız");
+      }
       return data.secure_url;
     }
 
+    // 1) Galeriden Fotoğraf veya Video Seçip Gönderme
     mediaBtn.addEventListener("click", () => mediaInput.click());
 
     mediaInput.addEventListener("change", async (e) => {
@@ -442,10 +531,10 @@
       if (!file) return;
 
       uploadStatus.style.display = "block";
-      uploadStatus.textContent = "Medya yükleniyor...";
+      uploadStatus.textContent = "Dosya yükleniyor...";
 
       try {
-        const url = await uploadToCloudinary(file, file.name);
+        const url = await uploadToCloudinary(file, file.name, "auto");
         const type = file.type.startsWith("video") ? "video" : "image";
 
         await push(ref(db, ROOM_PATH), {
@@ -455,13 +544,86 @@
           time: Date.now()
         });
       } catch (err) {
-        alert("Yükleme hatası: Cloudinary ayarlarını kontrol et.");
+        alert("Dosya yüklenemedi: " + err.message);
       } finally {
         uploadStatus.style.display = "none";
         mediaInput.value = "";
       }
     });
 
+    // 2) Anlık Kamera İle Fotoğraf Çekip Gönderme
+    const cameraBtn = document.getElementById("camera-btn");
+    const cameraModal = document.getElementById("camera-modal");
+    const cameraPreview = document.getElementById("camera-preview");
+    const cameraCanvas = document.getElementById("camera-canvas");
+    const snapBtn = document.getElementById("snap-btn");
+    const switchCamBtn = document.getElementById("switch-cam-btn");
+    const closeCamBtn = document.getElementById("close-cam-btn");
+
+    let cameraStream = null;
+    let facingMode = "user";
+
+    async function startCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode },
+          audio: false
+        });
+        cameraPreview.srcObject = cameraStream;
+        cameraModal.style.display = "flex";
+      } catch (err) {
+        alert("Kamera açılamadı: " + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      cameraModal.style.display = "none";
+    }
+
+    cameraBtn.addEventListener("click", startCamera);
+
+    switchCamBtn.addEventListener("click", () => {
+      facingMode = facingMode === "user" ? "environment" : "user";
+      startCamera();
+    });
+
+    closeCamBtn.addEventListener("click", stopCamera);
+
+    snapBtn.addEventListener("click", () => {
+      cameraCanvas.width = cameraPreview.videoWidth || 640;
+      cameraCanvas.height = cameraPreview.videoHeight || 480;
+      const ctx = cameraCanvas.getContext("2d");
+      ctx.drawImage(cameraPreview, 0, 0, cameraCanvas.width, cameraCanvas.height);
+
+      stopCamera();
+      uploadStatus.style.display = "block";
+      uploadStatus.textContent = "Fotoğraf gönderiliyor...";
+
+      cameraCanvas.toBlob(async (blob) => {
+        try {
+          const url = await uploadToCloudinary(blob, `foto_${Date.now()}.jpg`, "image");
+          await push(ref(db, ROOM_PATH), {
+            sender: currentUser,
+            type: "image",
+            url: url,
+            time: Date.now()
+          });
+        } catch (err) {
+          alert("Fotoğraf gönderilemedi: " + err.message);
+        } finally {
+          uploadStatus.style.display = "none";
+        }
+      }, "image/jpeg", 0.9);
+    });
+
+    // 3) Ses Kaydı Gönderme
     let mediaRecorder;
     let audioChunks = [];
     let isRecording = false;
@@ -473,14 +635,20 @@
           mediaRecorder = new MediaRecorder(stream);
           audioChunks = [];
 
-          mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+          };
+
           mediaRecorder.onstop = async () => {
-            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+            const mimeType = mediaRecorder.mimeType || "audio/webm";
+            const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+            const audioBlob = new Blob(audioChunks, { type: mimeType });
+
             uploadStatus.style.display = "block";
             uploadStatus.textContent = "Ses kaydı gönderiliyor...";
 
             try {
-              const url = await uploadToCloudinary(audioBlob, `ses_${Date.now()}.webm`);
+              const url = await uploadToCloudinary(audioBlob, `ses_${Date.now()}.${ext}`, "video");
               await push(ref(db, ROOM_PATH), {
                 sender: currentUser,
                 type: "audio",
@@ -488,9 +656,10 @@
                 time: Date.now()
               });
             } catch (err) {
-              alert("Ses gönderilemedi: Cloudinary ayarlarını kontrol et.");
+              alert("Ses gönderilemedi: " + err.message);
             } finally {
               uploadStatus.style.display = "none";
+              stream.getTracks().forEach(track => track.stop());
             }
           };
 
@@ -500,7 +669,7 @@
           uploadStatus.style.display = "block";
           uploadStatus.textContent = "🎙️ Kaydediliyor... Bitirmek için tekrar mikrofona bas.";
         } catch (err) {
-          alert("Mikrofon izni verilmedi.");
+          alert("Mikrofon izni verilmedi: " + err.message);
         }
       } else {
         mediaRecorder.stop();
