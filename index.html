@@ -2,18 +2,23 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#1a0514" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Arda ❤️ Yağmur | Özel Alan</title>
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      min-height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100dvh;
       background: radial-gradient(circle at top, #3b0a2a, #1a0514 70%, #0d020a);
       color: #fff;
       display: flex;
@@ -43,7 +48,7 @@
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
       15% { opacity: 0.8; }
-      100% { transform: translateY(-110vh) scale(1.3) rotate(25deg); opacity: 0; }
+      100% { transform: translateY(-110dvh) scale(1.3) rotate(25deg); opacity: 0; }
     }
 
     .glass-box {
@@ -61,29 +66,29 @@
     #login-screen {
       width: 90%;
       max-width: 380px;
-      padding: 36px 28px;
+      padding: 32px 24px;
       text-align: center;
     }
 
-    #login-screen h1 { font-size: 1.7rem; margin-bottom: 8px; color: #ff85b3; }
+    #login-screen h1 { font-size: 1.6rem; margin-bottom: 8px; color: #ff85b3; }
     #login-screen p { font-size: 0.9rem; color: #f3c6d8; margin-bottom: 24px; }
 
-    .input-group { margin-bottom: 16px; text-align: left; }
+    .input-group { margin-bottom: 14px; text-align: left; }
     .input-group input {
       width: 100%;
-      padding: 13px 16px;
+      padding: 14px 16px;
       border-radius: 14px;
       border: 1px solid rgba(255, 133, 179, 0.35);
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.38);
       color: #fff;
-      font-size: 0.95rem;
+      font-size: 16px; /* Mobilde otomatik zoom'u engeller */
       outline: none;
     }
     .input-group input:focus { border-color: #ff4d88; }
 
     .btn-primary {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, #ff4d88, #d61c5e);
@@ -91,56 +96,63 @@
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
+      margin-top: 4px;
     }
+
+    .btn-primary:active { transform: scale(0.98); }
 
     #login-error { color: #ff7b7b; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
 
-    /* Sohbet Ekranı */
+    /* Sohbet Ekranı (Masaüstünde ortalı kart, mobilde tam ekran) */
     #chat-screen {
       display: none;
       width: 95%;
       max-width: 720px;
-      height: 92vh;
+      height: 92dvh;
       flex-direction: column;
       overflow: hidden;
     }
 
     .chat-header {
-      padding: 14px 20px;
-      background: rgba(255, 77, 136, 0.15);
+      padding: 14px 16px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      background: rgba(255, 77, 136, 0.16);
       border-bottom: 1px solid rgba(255, 130, 175, 0.2);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-shrink: 0;
     }
 
-    .chat-header h2 { font-size: 1.1rem; color: #ff9ec2; }
+    .chat-header h2 { font-size: 1.05rem; color: #ff9ec2; }
 
     .logout-btn {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
     }
 
     #messages-container {
       flex: 1;
-      padding: 16px;
+      padding: 14px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      overscroll-behavior: contain;
     }
 
     .msg {
-      max-width: 78%;
+      max-width: 82%;
       padding: 10px 14px;
       border-radius: 18px;
-      font-size: 0.95rem;
-      line-height: 1.4;
+      font-size: 0.96rem;
+      line-height: 1.42;
       word-wrap: break-word;
     }
 
@@ -157,45 +169,53 @@
       border-bottom-left-radius: 4px;
     }
 
-    .msg-sender { font-size: 0.72rem; opacity: 0.8; margin-bottom: 4px; font-weight: 600; }
-    .msg-time { font-size: 0.68rem; opacity: 0.7; text-align: right; margin-top: 5px; }
+    .msg-sender { font-size: 0.72rem; opacity: 0.85; margin-bottom: 3px; font-weight: 600; }
+    .msg-time { font-size: 0.68rem; opacity: 0.72; text-align: right; margin-top: 4px; }
 
     .msg img, .msg video {
       max-width: 100%;
-      max-height: 280px;
+      max-height: 260px;
       border-radius: 12px;
       margin-top: 6px;
       display: block;
     }
 
-    .msg audio { max-width: 230px; height: 36px; margin-top: 6px; }
+    .msg audio {
+      width: 215px;
+      max-width: 100%;
+      height: 38px;
+      margin-top: 6px;
+    }
 
+    /* Alt Mesaj Çubuğu */
     .chat-input-bar {
-      padding: 10px 12px;
-      background: rgba(0, 0, 0, 0.35);
-      border-top: 1px solid rgba(255, 130, 175, 0.2);
+      padding: 8px 10px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      background: rgba(15, 3, 12, 0.75);
+      border-top: 1px solid rgba(255, 130, 175, 0.22);
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      background: rgba(255, 77, 136, 0.2);
-      border: 1px solid rgba(255, 133, 179, 0.3);
+      background: rgba(255, 77, 136, 0.22);
+      border: 1px solid rgba(255, 133, 179, 0.32);
       color: #fff;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       flex-shrink: 0;
-      transition: background 0.2s;
+      transition: transform 0.12s, background 0.2s;
     }
 
-    .icon-btn:hover { background: rgba(255, 77, 136, 0.4); }
+    .icon-btn:active { transform: scale(0.92); background: rgba(255, 77, 136, 0.45); }
 
     .icon-btn.recording {
       background: #ff1e56;
@@ -211,65 +231,96 @@
     #msg-input {
       flex: 1;
       min-width: 0;
-      padding: 10px 14px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 133, 179, 0.3);
-      background: rgba(255, 255, 255, 0.08);
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 133, 179, 0.32);
+      background: rgba(255, 255, 255, 0.1);
       color: #fff;
       outline: none;
-      font-size: 0.95rem;
+      font-size: 16px; /* iOS/Android otomatik yakınlaştırmayı engeller */
+    }
+
+    #send-btn {
+      background: linear-gradient(135deg, #ff4d88, #d61c5e);
+      border: none;
     }
 
     #upload-status {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: #ff9ec2;
       text-align: center;
-      padding: 5px;
-      background: rgba(255, 77, 136, 0.12);
+      padding: 6px;
+      background: rgba(255, 77, 136, 0.18);
       display: none;
+      flex-shrink: 0;
     }
 
-    /* Kamera Çekim Penceresi (Modal) */
+    /* Mobil Ekran Düzenlemesi (Tam Ekran Uygulama Görünümü) */
+    @media (max-width: 600px) {
+      #chat-screen {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        background: rgba(20, 4, 15, 0.65);
+      }
+
+      .msg {
+        max-width: 85%;
+      }
+    }
+
+    /* Kamera Çekim Penceresi */
     #camera-modal {
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 10;
-      background: rgba(10, 2, 8, 0.92);
+      z-index: 20;
+      background: #0a0208;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
       padding: 16px;
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(24px, env(safe-area-inset-bottom));
     }
 
     #camera-preview {
       width: 100%;
-      max-width: 480px;
-      max-height: 68vh;
+      flex: 1;
+      max-height: 75dvh;
       border-radius: 20px;
-      border: 2px solid rgba(255, 130, 175, 0.4);
+      border: 1px solid rgba(255, 130, 175, 0.35);
       background: #000;
       object-fit: cover;
     }
 
     .camera-controls {
       display: flex;
-      gap: 16px;
-      margin-top: 18px;
-      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 440px;
+      justify-content: space-between;
     }
 
     .cam-action-btn {
-      padding: 12px 20px;
+      flex: 1;
+      padding: 14px 10px;
       border-radius: 16px;
       border: none;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       color: #fff;
+      text-align: center;
     }
 
     #snap-btn {
+      flex: 1.5;
       background: linear-gradient(135deg, #ff4d88, #d61c5e);
       box-shadow: 0 4px 15px rgba(255, 77, 136, 0.4);
     }
@@ -295,7 +346,7 @@
     <h1>❤️ Özel Sohbetimiz ❤️</h1>
     <p>Sadece ikimize özel alan</p>
     <div class="input-group">
-      <input type="text" id="username" placeholder="Kullanıcı adı" autocomplete="off" />
+      <input type="text" id="username" placeholder="Kullanıcı adı" autocomplete="off" autocapitalize="none" />
     </div>
     <div class="input-group">
       <input type="password" id="password" placeholder="Şifre" />
@@ -315,18 +366,11 @@
     <div id="upload-status">Yükleniyor, lütfen bekle...</div>
 
     <div class="chat-input-bar">
-      <!-- Galeriden Fotoğraf/Video Seçme -->
       <input type="file" id="media-input" accept="image/*,video/*" hidden />
       <button class="icon-btn" id="media-btn" title="Galeriden Fotoğraf veya Video Seç">🖼️</button>
-
-      <!-- Anlık Kamera İle Fotoğraf Çekme -->
       <button class="icon-btn" id="camera-btn" title="Kamerayla Fotoğraf Çek">📸</button>
-
-      <!-- Ses Kaydı -->
       <button class="icon-btn" id="record-btn" title="Ses Kaydı Gönder">🎤</button>
-
-      <!-- Mesaj Yazma -->
-      <input type="text" id="msg-input" placeholder="Mesajını yaz..." />
+      <input type="text" id="msg-input" placeholder="Mesaj yaz..." enterkeyhint="send" />
       <button class="icon-btn" id="send-btn" title="Gönder">➤</button>
     </div>
   </div>
@@ -367,18 +411,17 @@
     // Arka plan kalpleri
     const heartsBg = document.getElementById("hearts-bg");
     const heartSymbols = ["❤️", "💖", "💕", "💗", "💓"];
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 24; i++) {
       const span = document.createElement("span");
       span.className = "heart-particle";
       span.textContent = heartSymbols[i % heartSymbols.length];
       span.style.left = Math.random() * 100 + "vw";
-      span.style.fontSize = (14 + Math.random() * 22) + "px";
+      span.style.fontSize = (14 + Math.random() * 20) + "px";
       span.style.animationDuration = (7 + Math.random() * 10) + "s";
       span.style.animationDelay = (Math.random() * 8) + "s";
       heartsBg.appendChild(span);
     }
 
-    // Tek yönlü şifre özetleme
     function hashPassword(text) {
       let h = 5381n;
       for (let i = 0; i < text.length; i++) {
@@ -403,6 +446,21 @@
     const mediaInput = document.getElementById("media-input");
     const recordBtn = document.getElementById("record-btn");
     const uploadStatus = document.getElementById("upload-status");
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      });
+    }
+
+    // Mobilde klavye açılınca mesaj listesini en alta kaydır
+    msgInput.addEventListener("focus", () => {
+      setTimeout(scrollToBottom, 250);
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scrollToBottom);
+    }
 
     function handleLogin() {
       const uname = document.getElementById("username").value.trim().toLowerCase();
@@ -437,7 +495,7 @@
       loginScreen.style.display = "none";
       chatScreen.style.display = "flex";
       document.getElementById("welcome-title").textContent =
-        currentUser === "arda" ? "❤️ Arda (Yağmur'la Sohbet)" : "❤️ Yağmur (Arda'yla Sohbet)";
+        currentUser === "arda" ? "❤️ Arda & Yağmur" : "❤️ Yağmur & Arda";
 
       if (!listenerStarted) {
         listenerStarted = true;
@@ -465,11 +523,13 @@
       } else if (data.type === "image") {
         const img = document.createElement("img");
         img.src = data.url;
+        img.onload = scrollToBottom;
         div.appendChild(img);
       } else if (data.type === "video") {
         const video = document.createElement("video");
         video.src = data.url;
         video.controls = true;
+        video.playsInline = true;
         div.appendChild(video);
       } else if (data.type === "audio") {
         const audio = document.createElement("audio");
@@ -486,7 +546,7 @@
       }
 
       messagesContainer.appendChild(div);
-      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      scrollToBottom();
     }
 
     function sendText() {
@@ -499,6 +559,7 @@
         time: Date.now()
       });
       msgInput.value = "";
+      msgInput.focus();
     }
 
     document.getElementById("send-btn").addEventListener("click", sendText);
@@ -506,7 +567,6 @@
       if (e.key === "Enter") sendText();
     });
 
-    // Cloudinary Yükleme Fonksiyonu
     async function uploadToCloudinary(fileOrBlob, fileName, resourceType = "auto") {
       const formData = new FormData();
       formData.append("file", fileOrBlob, fileName);
@@ -523,7 +583,7 @@
       return data.secure_url;
     }
 
-    // 1) Galeriden Fotoğraf veya Video Seçip Gönderme
+    // Galeriden Fotoğraf veya Video Seçme
     mediaBtn.addEventListener("click", () => mediaInput.click());
 
     mediaInput.addEventListener("change", async (e) => {
@@ -551,7 +611,7 @@
       }
     });
 
-    // 2) Anlık Kamera İle Fotoğraf Çekip Gönderme
+    // Anlık Kamera İle Fotoğraf Çekme
     const cameraBtn = document.getElementById("camera-btn");
     const cameraModal = document.getElementById("camera-modal");
     const cameraPreview = document.getElementById("camera-preview");
@@ -623,7 +683,7 @@
       }, "image/jpeg", 0.9);
     });
 
-    // 3) Ses Kaydı Gönderme
+    // Ses Kaydı Gönderme
     let mediaRecorder;
     let audioChunks = [];
     let isRecording = false;
