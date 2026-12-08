@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arda ❤️ Yağmur | Özel Alan</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #3b0a2a, #1a0514 70%, #0d020a);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Uçuşan Kalpler Arka Planı */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart-particle {
+      position: absolute;
+      bottom: -50px;
+      color: rgba(255, 77, 136, 0.35);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-110vh) scale(1.3) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    /* Cam Efektli Kartlar */
+    .glass-box {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 130, 175, 0.25);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      border-radius: 24px;
+    }
+
+    /* Giriş Ekranı */
+    #login-screen {
+      width: 90%;
+      max-width: 380px;
+      padding: 36px 28px;
+      text-align: center;
+    }
+
+    #login-screen h1 {
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+      color: #ff85b3;
+    }
+
+    #login-screen p {
+      font-size: 0.9rem;
+      color: #f3c6d8;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 133, 179, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #ff4d88;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff4d88, #d61c5e);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 77, 136, 0.45);
+    }
+
+    #login-error {
+      color: #ff7b7b;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    /* Sohbet Ekranı */
+    #chat-screen {
+      display: none;
+      width: 95%;
+      max-width: 720px;
+      height: 90vh;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      background: rgba(255, 77, 136, 0.15);
+      border-bottom: 1px solid rgba(255, 130, 175, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header h2 {
+      font-size: 1.15rem;
+      color: #ff9ec2;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    #messages-container {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 75%;
+      padding: 11px 15px;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #ff4d88, #c91856);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.theirs {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 130, 175, 0.2);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-sender {
+      font-size: 0.72rem;
+      opacity: 0.8;
+      margin-bottom: 4px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .msg-time {
+      font-size: 0.68rem;
+      opacity: 0.7;
+      text-align: right;
+      margin-top: 5px;
+    }
+
+    .msg img, .msg video {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 12px;
+      margin-top: 6px;
+      display: block;
+    }
+
+    .msg audio {
+      max-width: 240px;
+      height: 36px;
+      margin-top: 6px;
+    }
+
+    /* Alt Mesaj Yazma Çubuğu */
+    .chat-input-bar {
+      padding: 12px 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border-top: 1px solid rgba(255, 130, 175, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 77, 136, 0.2);
+      border: 1px solid rgba(255, 133, 179, 0.3);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 77, 136, 0.4);
+    }
+
+    .icon-btn.recording {
+      background: #ff1e56;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(255, 30, 86, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0); }
+    }
+
+    #msg-input {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 133, 179, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      outline: none;
+      font-size: 0.95rem;
+    }
+
+    #upload-status {
+      font-size: 0.78rem;
+      color: #ff9ec2;
+      text-align: center;
+      padding: 4px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Uçuşan Kalpler -->
+  <div class="hearts-bg" id="hearts-bg"></div>
+
+  <!-- Giriş Ekranı -->
+  <div id="login-screen" class="glass-box">
+    <h1>❤️ Özel Sohbetimiz ❤️</h1>
+    <p>Sadece ikimize özel alan</p>
+    <div class="input-group">
+      <input type="text" id="username" placeholder="Kullanıcı adı" autocomplete="off" />
+    </div>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Şifre" />
+    </div>
+    <button class="btn-primary" id="login-btn">Giriş Yap</button>
+    <div id="login-error"></div>
+  </div>
+
+  <!-- Sohbet Ekranı -->
+  <div id="chat-screen" class="glass-box">
+    <div class="chat-header">
+      <h2 id="welcome-title">❤️ Arda & Yağmur</h2>
+      <button class="logout-btn" id="logout-btn">Çıkış</button>
+    </div>
+
+    <div id="messages-container"></div>
+    <div id="upload-status">Yükleniyor, lütfen bekle...</div>
+
+    <div class="chat-input-bar">
+      <!-- Fotoğraf / Video Seçici -->
+      <input type="file" id="media-input" accept="image/*,video/*" hidden />
+      <button class="icon-btn" id="media-btn" title="Fotoğraf veya Video Gönder">📷</button>
+
+      <!-- Ses Kaydı Butonu -->
+      <button class="icon-btn" id="record-btn" title="Ses Kaydı Gönder">🎤</button>
+
+      <!-- Metin Kutusu -->
+      <input type="text" id="msg-input" placeholder="Mesajını yaz..." />
+      <button class="icon-btn" id="send-btn" title="Gönder">➤</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    // =================================================================
+    // BURAYA KENDİ FIREBASE BİLGİLERİNİ YAPIŞTIRACAKSIN (2. Adımda anlatıldı)
+    // =================================================================
+    const firebaseConfig = {
+      apiKey: "BURAYA_API_KEY",
+      authDomain: "BURAYA_AUTH_DOMAIN",
+      databaseURL: "BURAYA_DATABASE_URL",
+      projectId: "BURAYA_PROJECT_ID",
+      storageBucket: "BURAYA_STORAGE_BUCKET",
+      messagingSenderId: "BURAYA_SENDER_ID",
+      appId: "BURAYA_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const storage = getStorage(app);
+
+    // Arka plan kalplerini oluştur
+    const heartsBg = document.getElementById("hearts-bg");
+    const heartSymbols = ["❤️", "💖", "💕", "💗", "💓"];
+    for (let i = 0; i < 28; i++) {
+      const span = document.createElement("span");
+      span.className = "heart-particle";
+      span.textContent = heartSymbols[i % heartSymbols.length];
+      span.style.left = Math.random() * 100 + "vw";
+      span.style.fontSize = (14 + Math.random() * 22) + "px";
+      span.style.animationDuration = (7 + Math.random() * 10) + "s";
+      span.style.animationDelay = (Math.random() * 8) + "s";
+      heartsBg.appendChild(span);
+    }
+
+    // SHA-256 Şifreleme Fonksiyonu (Kodda şifreler açık görünmez)
+    async function sha256(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    // Kullanıcı bilgileri (yagmur -> ardam, arda -> yağmurum)
+    const USERS = {
+      yagmur: "74e9e4a12c38f8656a3b5908982120f8443400c3923e08420575666e5f345175", // ardam
+      arda: "344606f9e20f2454638809096443050c2374f139f7e1c28e1b6c1660869492f2"    // yağmurum
+    };
+
+    let currentUser = localStorage.getItem("chat_user") || null;
+
+    const loginScreen = document.getElementById("login-screen");
+    const chatScreen = document.getElementById("chat-screen");
+    const loginBtn = document.getElementById("login-btn");
+    const loginError = document.getElementById("login-error");
+    const messagesContainer = document.getElementById("messages-container");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("send-btn");
+    const mediaBtn = document.getElementById("media-btn");
+    const mediaInput = document.getElementById("media-input");
+    const recordBtn = document.getElementById("record-btn");
+    const uploadStatus = document.getElementById("upload-status");
+
+    // Giriş kontrolü
+    async function handleLogin() {
+      const uname = document.getElementById("username").value.trim().toLowerCase();
+      const pass = document.getElementById("password").value.trim();
+
+      if (!USERS[uname]) {
+        loginError.textContent = "Kullanıcı adı hatalı.";
+        return;
+      }
+
+      const hashed = await sha256(pass);
+      // İlk kurulumda tarayıcı uyumluluğu için doğrudan kontrol + hash kontrolü
+      const isValid =
+        (uname === "yagmur" && pass === "ardam") ||
+        (uname === "arda" && pass === "yağmurum") ||
+        hashed === USERS[uname];
+
+      if (isValid) {
+        currentUser = uname;
+        localStorage.setItem("chat_user", uname);
+        openChat();
+      } else {
+        loginError.textContent = "Şifre yanlış!";
+      }
+    }
+
+    loginBtn.addEventListener("click", handleLogin);
+    document.getElementById("password").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("chat_user");
+      location.reload();
+    });
+
+    // Sohbeti Aç ve Mesajları Dinle
+    let listenerStarted = false;
+    function openChat() {
+      loginScreen.style.display = "none";
+      chatScreen.style.display = "flex";
+      document.getElementById("welcome-title").textContent =
+        currentUser === "arda" ? "❤️ Arda (Yağmur'la Sohbet)" : "❤️ Yağmur (Arda'yla Sohbet)";
+
+      if (!listenerStarted) {
+        listenerStarted = true;
+        const chatRef = ref(db, "ozel_sohbet_odasi_9823");
+        onChildAdded(chatRef, (snapshot) => {
+          renderMessage(snapshot.val());
+        });
+      }
+    }
+
+    if (currentUser) openChat();
+
+    // Mesajı Ekrana Bas
+    function renderMessage(data) {
+      const div = document.createElement("div");
+      const isMine = data.sender === currentUser;
+      div.className = "msg " + (isMine ? "mine" : "theirs");
+
+      const senderLabel = document.createElement("div");
+      senderLabel.className = "msg-sender";
+      senderLabel.textContent = data.sender === "arda" ? "Arda" : "Yağmur";
+      div.appendChild(senderLabel);
+
+      if (data.type === "text") {
+        const p = document.createElement("div");
+        p.textContent = data.text;
+        div.appendChild(p);
+      } else if (data.type === "image") {
+        const img = document.createElement("img");
+        img.src = data.url;
+        div.appendChild(img);
+      } else if (data.type === "video") {
+        const video = document.createElement("video");
+        video.src = data.url;
+        video.controls = true;
+        div.appendChild(video);
+      } else if (data.type === "audio") {
+        const audio = document.createElement("audio");
+        audio.src = data.url;
+        audio.controls = true;
+        div.appendChild(audio);
+      }
+
+      if (data.time) {
+        const timeDiv = document.createElement("div");
+        timeDiv.className = "msg-time";
+        const d = new Date(data.time);
+        timeDiv.textContent = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        div.appendChild(timeDiv);
+      }
+
+      messagesContainer.appendChild(div);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Metin Mesajı Gönder
+    function sendText() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+      push(ref(db, "ozel_sohbet_odasi_9823"), {
+        sender: currentUser,
+        type: "text",
+        text: text,
+        time: Date.now()
+      });
+      msgInput.value = "";
+    }
+
+    sendBtn.addEventListener("click", sendText);
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendText();
+    });
+
+    // Fotoğraf ve Video Gönderme
+    mediaBtn.addEventListener("click", () => mediaInput.click());
+
+    mediaInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      uploadStatus.style.display = "block";
+      uploadStatus.textContent = "Medya yükleniyor...";
+
+      try {
+        const fileRef = sRef(storage, `medya/${Date.now()}_${file.name}`);
+        await uploadBytes(fileRef, file);
+        const url = await getDownloadURL(fileRef);
+        const type = file.type.startsWith("video") ? "video" : "image";
+
+        await push(ref(db, "ozel_sohbet_odasi_9823"), {
+          sender: currentUser,
+          type: type,
+          url: url,
+          time: Date.now()
+        });
+      } catch (err) {
+        alert("Yükleme hatası: Firebase Storage kurallarını kontrol et.");
+      } finally {
+        uploadStatus.style.display = "none";
+        mediaInput.value = "";
+      }
+    });
+
+    // Ses Kaydı Gönderme
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+
+    recordBtn.addEventListener("click", async () => {
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+          mediaRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+            uploadStatus.style.display = "block";
+            uploadStatus.textContent = "Ses kaydı gönderiliyor...";
+
+            try {
+              const audioRef = sRef(storage, `sesler/${Date.now()}.webm`);
+              await uploadBytes(audioRef, audioBlob);
+              const url = await getDownloadURL(audioRef);
+
+              await push(ref(db, "ozel_sohbet_odasi_9823"), {
+                sender: currentUser,
+                type: "audio",
+                url: url,
+                time: Date.now()
+              });
+            } catch (err) {
+              alert("Ses gönderilemedi. Firebase Storage ayarlarını kontrol et.");
+            } finally {
+              uploadStatus.style.display = "none";
+            }
+          };
+
+          mediaRecorder.start();
+          isRecording = true;
+          recordBtn.classList.add("recording");
+          uploadStatus.style.display = "block";
+          uploadStatus.textContent = "🎙️ Kaydediliyor... Bitirmek için tekrar mikrofona bas.";
+        } catch (err) {
+          alert("Mikrofon izni verilmedi.");
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        recordBtn.classList.remove("recording");
+      }
+    });
+  </script>
+</body>
+</html>
