@@ -81,7 +81,7 @@
       border: 1px solid rgba(255, 133, 179, 0.35);
       background: rgba(0, 0, 0, 0.38);
       color: #fff;
-      font-size: 16px; /* Mobilde otomatik zoom'u engeller */
+      font-size: 16px;
       outline: none;
     }
     .input-group input:focus { border-color: #ff4d88; }
@@ -103,7 +103,7 @@
 
     #login-error { color: #ff7b7b; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
 
-    /* Sohbet Ekranı (Masaüstünde ortalı kart, mobilde tam ekran) */
+    /* Sohbet Ekranı */
     #chat-screen {
       display: none;
       width: 95%;
@@ -154,6 +154,7 @@
       font-size: 0.96rem;
       line-height: 1.42;
       word-wrap: break-word;
+      transition: opacity 0.2s, transform 0.2s;
     }
 
     .msg.mine {
@@ -169,7 +170,32 @@
       border-bottom-left-radius: 4px;
     }
 
-    .msg-sender { font-size: 0.72rem; opacity: 0.85; margin-bottom: 3px; font-weight: 600; }
+    .msg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 3px;
+    }
+
+    .msg-sender { font-size: 0.72rem; opacity: 0.85; font-weight: 600; }
+
+    .delete-msg-btn {
+      background: rgba(0, 0, 0, 0.22);
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .delete-msg-btn:active {
+      background: rgba(0, 0, 0, 0.45);
+      transform: scale(0.92);
+    }
+
     .msg-time { font-size: 0.68rem; opacity: 0.72; text-align: right; margin-top: 4px; }
 
     .msg img, .msg video {
@@ -217,17 +243,6 @@
 
     .icon-btn:active { transform: scale(0.92); background: rgba(255, 77, 136, 0.45); }
 
-    .icon-btn.recording {
-      background: #ff1e56;
-      animation: pulse 1s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.7); }
-      70% { box-shadow: 0 0 0 12px rgba(255, 30, 86, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0); }
-    }
-
     #msg-input {
       flex: 1;
       min-width: 0;
@@ -238,12 +253,83 @@
       background: rgba(255, 255, 255, 0.1);
       color: #fff;
       outline: none;
-      font-size: 16px; /* iOS/Android otomatik yakınlaştırmayı engeller */
+      font-size: 16px;
     }
 
-    #send-btn {
+    #send-btn, #send-record-btn {
       background: linear-gradient(135deg, #ff4d88, #d61c5e);
       border: none;
+    }
+
+    /* Ses Kaydı Kontrol Çubuğu */
+    #recording-bar {
+      display: none;
+      padding: 8px 10px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      background: rgba(35, 5, 22, 0.92);
+      border-top: 1px solid rgba(255, 77, 136, 0.45);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rec-status-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      height: 44px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 133, 179, 0.25);
+      overflow: hidden;
+    }
+
+    .rec-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ff1e56;
+      flex-shrink: 0;
+      animation: pulse 1s infinite;
+    }
+
+    .rec-dot.paused {
+      background: #ffb703;
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(255, 30, 86, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0); }
+    }
+
+    #rec-timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    #rec-label {
+      font-size: 0.82rem;
+      color: #ff9ec2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #cancel-record-btn {
+      background: rgba(255, 60, 60, 0.25);
+      border: 1px solid rgba(255, 100, 100, 0.4);
+    }
+
+    #pause-record-btn {
+      background: rgba(255, 183, 3, 0.22);
+      border: 1px solid rgba(255, 183, 3, 0.45);
     }
 
     #upload-status {
@@ -256,7 +342,7 @@
       flex-shrink: 0;
     }
 
-    /* Mobil Ekran Düzenlemesi (Tam Ekran Uygulama Görünümü) */
+    /* Mobil Ekran Düzenlemesi */
     @media (max-width: 600px) {
       #chat-screen {
         width: 100%;
@@ -365,13 +451,26 @@
     <div id="messages-container"></div>
     <div id="upload-status">Yükleniyor, lütfen bekle...</div>
 
-    <div class="chat-input-bar">
+    <!-- Normal Mesaj Yazma Çubuğu -->
+    <div class="chat-input-bar" id="normal-input-bar">
       <input type="file" id="media-input" accept="image/*,video/*" hidden />
       <button class="icon-btn" id="media-btn" title="Galeriden Fotoğraf veya Video Seç">🖼️</button>
       <button class="icon-btn" id="camera-btn" title="Kamerayla Fotoğraf Çek">📸</button>
-      <button class="icon-btn" id="record-btn" title="Ses Kaydı Gönder">🎤</button>
+      <button class="icon-btn" id="record-btn" title="Ses Kaydı Başlat">🎤</button>
       <input type="text" id="msg-input" placeholder="Mesaj yaz..." enterkeyhint="send" />
       <button class="icon-btn" id="send-btn" title="Gönder">➤</button>
+    </div>
+
+    <!-- Ses Kaydı Sırasında Açılan Kontrol Çubuğu -->
+    <div id="recording-bar">
+      <button class="icon-btn" id="cancel-record-btn" title="Kaydı Sil / İptal Et">🗑️</button>
+      <div class="rec-status-box">
+        <span class="rec-dot" id="rec-dot"></span>
+        <span id="rec-timer">00:00</span>
+        <span id="rec-label">Kaydediliyor...</span>
+      </div>
+      <button class="icon-btn" id="pause-record-btn" title="Duraklat / Devam Et">⏸️</button>
+      <button class="icon-btn" id="send-record-btn" title="Ses Kaydını Gönder">➤</button>
     </div>
   </div>
 
@@ -388,7 +487,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, onChildAdded, onChildRemoved, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBwlRsuR43k7OPmcQiF3Ou__2GZOaO3WRk",
@@ -444,7 +543,6 @@
     const msgInput = document.getElementById("msg-input");
     const mediaBtn = document.getElementById("media-btn");
     const mediaInput = document.getElementById("media-input");
-    const recordBtn = document.getElementById("record-btn");
     const uploadStatus = document.getElementById("upload-status");
 
     function scrollToBottom() {
@@ -453,7 +551,6 @@
       });
     }
 
-    // Mobilde klavye açılınca mesaj listesini en alta kaydır
     msgInput.addEventListener("focus", () => {
       setTimeout(scrollToBottom, 250);
     });
@@ -499,22 +596,56 @@
 
       if (!listenerStarted) {
         listenerStarted = true;
-        onChildAdded(ref(db, ROOM_PATH), (snapshot) => {
-          renderMessage(snapshot.val());
+        const roomRef = ref(db, ROOM_PATH);
+
+        onChildAdded(roomRef, (snapshot) => {
+          renderMessage(snapshot.key, snapshot.val());
+        });
+
+        onChildRemoved(roomRef, (snapshot) => {
+          const el = document.querySelector(`.msg[data-key="${snapshot.key}"]`);
+          if (el) el.remove();
         });
       }
     }
 
     if (currentUser) openChat();
 
-    function renderMessage(data) {
-      const div = document.createElement("div");
-      div.className = "msg " + (data.sender === currentUser ? "mine" : "theirs");
+    async function deleteMessage(key) {
+      if (!confirm("Bu mesajı silmek istiyor musun?")) return;
+      try {
+        await remove(ref(db, `${ROOM_PATH}/${key}`));
+      } catch (err) {
+        alert("Mesaj silinemedi: " + err.message);
+      }
+    }
 
-      const senderLabel = document.createElement("div");
+    function renderMessage(key, data) {
+      if (!data) return;
+      const isMine = data.sender === currentUser;
+
+      const div = document.createElement("div");
+      div.className = "msg " + (isMine ? "mine" : "theirs");
+      if (key) div.setAttribute("data-key", key);
+
+      const topRow = document.createElement("div");
+      topRow.className = "msg-top";
+
+      const senderLabel = document.createElement("span");
       senderLabel.className = "msg-sender";
       senderLabel.textContent = data.sender === "arda" ? "Arda" : "Yağmur";
-      div.appendChild(senderLabel);
+      topRow.appendChild(senderLabel);
+
+      if (isMine && key) {
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-msg-btn";
+        delBtn.textContent = "🗑️";
+        delBtn.title = "Mesajı Sil";
+        delBtn.addEventListener("click", () => deleteMessage(key));
+        topRow.appendChild(delBtn);
+      }
+
+      div.appendChild(topRow);
 
       if (data.type === "text") {
         const p = document.createElement("div");
@@ -557,6 +688,8 @@
         type: "text",
         text: text,
         time: Date.now()
+      }).catch((err) => {
+        alert("Mesaj gönderilemedi: " + err.message);
       });
       msgInput.value = "";
       msgInput.focus();
@@ -683,58 +816,143 @@
       }, "image/jpeg", 0.9);
     });
 
-    // Ses Kaydı Gönderme
-    let mediaRecorder;
+    // Ses Kaydı (Duraklatma, Devam Etme, İptal Etme ve Gönderme)
+    const normalInputBar = document.getElementById("normal-input-bar");
+    const recordingBar = document.getElementById("recording-bar");
+    const recordBtn = document.getElementById("record-btn");
+    const cancelRecordBtn = document.getElementById("cancel-record-btn");
+    const pauseRecordBtn = document.getElementById("pause-record-btn");
+    const sendRecordBtn = document.getElementById("send-record-btn");
+    const recTimerEl = document.getElementById("rec-timer");
+    const recLabelEl = document.getElementById("rec-label");
+    const recDotEl = document.getElementById("rec-dot");
+
+    let mediaRecorder = null;
+    let audioStream = null;
     let audioChunks = [];
-    let isRecording = false;
+    let shouldSendAudio = false;
+    let timerInterval = null;
+    let recordedSeconds = 0;
 
+    function formatDuration(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startRecTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        recordedSeconds++;
+        recTimerEl.textContent = formatDuration(recordedSeconds);
+      }, 1000);
+    }
+
+    function stopRecTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetRecordingUI() {
+      stopRecTimer();
+      recordedSeconds = 0;
+      recTimerEl.textContent = "00:00";
+      recLabelEl.textContent = "Kaydediliyor...";
+      recDotEl.classList.remove("paused");
+      pauseRecordBtn.textContent = "⏸️";
+      recordingBar.style.display = "none";
+      normalInputBar.style.display = "flex";
+      if (audioStream) {
+        audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+      }
+    }
+
+    // 1) Kaydı Başlat
     recordBtn.addEventListener("click", async () => {
-      if (!isRecording) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
-          audioChunks = [];
+      try {
+        audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(audioStream);
+        audioChunks = [];
+        shouldSendAudio = false;
 
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) audioChunks.push(e.data);
-          };
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
 
-          mediaRecorder.onstop = async () => {
-            const mimeType = mediaRecorder.mimeType || "audio/webm";
-            const ext = mimeType.includes("mp4") ? "mp4" : "webm";
-            const audioBlob = new Blob(audioChunks, { type: mimeType });
+        mediaRecorder.onstop = async () => {
+          const mimeType = mediaRecorder.mimeType || "audio/webm";
+          const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+          const chunksCopy = [...audioChunks];
+          const sendFlag = shouldSendAudio;
 
-            uploadStatus.style.display = "block";
-            uploadStatus.textContent = "Ses kaydı gönderiliyor...";
+          resetRecordingUI();
 
-            try {
-              const url = await uploadToCloudinary(audioBlob, `ses_${Date.now()}.${ext}`, "video");
-              await push(ref(db, ROOM_PATH), {
-                sender: currentUser,
-                type: "audio",
-                url: url,
-                time: Date.now()
-              });
-            } catch (err) {
-              alert("Ses gönderilemedi: " + err.message);
-            } finally {
-              uploadStatus.style.display = "none";
-              stream.getTracks().forEach(track => track.stop());
-            }
-          };
+          if (!sendFlag || chunksCopy.length === 0) return;
 
-          mediaRecorder.start();
-          isRecording = true;
-          recordBtn.classList.add("recording");
+          const audioBlob = new Blob(chunksCopy, { type: mimeType });
           uploadStatus.style.display = "block";
-          uploadStatus.textContent = "🎙️ Kaydediliyor... Bitirmek için tekrar mikrofona bas.";
-        } catch (err) {
-          alert("Mikrofon izni verilmedi: " + err.message);
-        }
-      } else {
+          uploadStatus.textContent = "Ses kaydı gönderiliyor...";
+
+          try {
+            const url = await uploadToCloudinary(audioBlob, `ses_${Date.now()}.${ext}`, "video");
+            await push(ref(db, ROOM_PATH), {
+              sender: currentUser,
+              type: "audio",
+              url: url,
+              time: Date.now()
+            });
+          } catch (err) {
+            alert("Ses gönderilemedi: " + err.message);
+          } finally {
+            uploadStatus.style.display = "none";
+          }
+        };
+
+        mediaRecorder.start();
+        recordedSeconds = 0;
+        recTimerEl.textContent = "00:00";
+        normalInputBar.style.display = "none";
+        recordingBar.style.display = "flex";
+        startRecTimer();
+      } catch (err) {
+        alert("Mikrofon izni verilmedi: " + err.message);
+      }
+    });
+
+    // 2) Kaydı Duraklat / Devam Et
+    pauseRecordBtn.addEventListener("click", () => {
+      if (!mediaRecorder) return;
+      if (mediaRecorder.state === "recording") {
+        mediaRecorder.pause();
+        stopRecTimer();
+        pauseRecordBtn.textContent = "▶️";
+        recLabelEl.textContent = "Duraklatıldı";
+        recDotEl.classList.add("paused");
+      } else if (mediaRecorder.state === "paused") {
+        mediaRecorder.resume();
+        startRecTimer();
+        pauseRecordBtn.textContent = "⏸️";
+        recLabelEl.textContent = "Kaydediliyor...";
+        recDotEl.classList.remove("paused");
+      }
+    });
+
+    // 3) Kaydederken Sil / İptal Et
+    cancelRecordBtn.addEventListener("click", () => {
+      shouldSendAudio = false;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
         mediaRecorder.stop();
-        isRecording = false;
-        recordBtn.classList.remove("recording");
+      } else {
+        resetRecordingUI();
+      }
+    });
+
+    // 4) Kaydı Bitir ve Gönder
+    sendRecordBtn.addEventListener("click", () => {
+      shouldSendAudio = true;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
       }
     });
   </script>
