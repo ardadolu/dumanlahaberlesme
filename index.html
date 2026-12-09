@@ -79,6 +79,78 @@
       100% { transform: translateY(-110dvh) scale(1.3) rotate(25deg); opacity: 0; }
     }
 
+    /* Sahte Engelleme Butonu: Kalp & Gülen Yüz Yağmuru */
+    #love-burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 90;
+    }
+
+    .burst-emoji {
+      position: absolute;
+      bottom: -40px;
+      user-select: none;
+      animation: loveShower var(--dur, 2.8s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 4px 10px rgba(255, 77, 136, 0.45));
+    }
+
+    @keyframes loveShower {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.4) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      80% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-108dvh) translateX(var(--drift, 0px)) scale(1.35) rotate(var(--rot, 25deg));
+        opacity: 0;
+      }
+    }
+
+    #love-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      z-index: 95;
+      background: rgba(42, 8, 30, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 133, 179, 0.55);
+      box-shadow: 0 18px 45px rgba(255, 45, 117, 0.4);
+      border-radius: 24px;
+      padding: 18px 24px;
+      text-align: center;
+      max-width: 86%;
+      width: 320px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #love-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #love-toast .toast-icons {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    #love-toast .toast-text {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #ffb3d1;
+      line-height: 1.4;
+    }
+
     .glass-box {
       position: relative;
       z-index: 1;
@@ -143,24 +215,24 @@
     }
 
     .chat-header {
-      padding: 10px 14px;
+      padding: 10px 12px;
       padding-top: max(10px, env(safe-area-inset-top));
       background: rgba(255, 77, 136, 0.16);
       border-bottom: 1px solid rgba(255, 130, 175, 0.2);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
       cursor: pointer;
-      padding: 4px 8px 4px 4px;
+      padding: 4px 6px 4px 2px;
       border-radius: 16px;
       transition: background 0.2s;
     }
@@ -170,8 +242,8 @@
     }
 
     .header-avatar {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #ff85b3;
@@ -180,7 +252,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: #fff;
       flex-shrink: 0;
       overflow: hidden;
@@ -200,7 +272,7 @@
     }
 
     .chat-header h2 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: #ff9ec2;
       white-space: nowrap;
       overflow: hidden;
@@ -208,14 +280,17 @@
     }
 
     .header-sub {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: rgba(255, 220, 235, 0.72);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -223,13 +298,13 @@
       background: rgba(255, 77, 136, 0.24);
       border: 1px solid rgba(255, 133, 179, 0.35);
       color: #fff;
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1rem;
+      font-size: 0.96rem;
       cursor: pointer;
       transition: transform 0.12s, background 0.2s;
     }
@@ -239,14 +314,19 @@
       background: rgba(255, 77, 136, 0.48);
     }
 
+    #fake-block-btn {
+      background: rgba(255, 65, 108, 0.26);
+      border-color: rgba(255, 110, 145, 0.42);
+    }
+
     .logout-btn {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     #messages-container {
@@ -294,7 +374,6 @@
       margin-bottom: 12px;
     }
 
-    /* Mesaj Yanı Profil Fotoğrafı */
     .msg-avatar {
       width: 32px;
       height: 32px;
@@ -320,7 +399,6 @@
       display: block;
     }
 
-    /* Peş peşe mesajlarda sadece ilkinde avatar gözüksün, diğerlerinde gizlensin ama hiza bozulmasın */
     .msg-row.grouped-prev .msg-avatar {
       visibility: hidden;
     }
@@ -562,7 +640,7 @@
       background: rgba(255, 60, 60, 0.18);
     }
 
-    /* Modallar (Tepki Kişiselleştirme & Profil Düzenleme) */
+    /* Modallar */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -598,7 +676,6 @@
       margin-bottom: 14px;
     }
 
-    /* Profil Düzenleme İçi */
     .profile-avatar-preview {
       width: 88px;
       height: 88px;
@@ -1154,6 +1231,13 @@
 
   <div class="hearts-bg" id="hearts-bg"></div>
 
+  <!-- Sahte Engelleme Butonu Efekt Katmanı -->
+  <div id="love-burst-layer"></div>
+  <div id="love-toast">
+    <div class="toast-icons">🥰❤️😍💖😊</div>
+    <div class="toast-text" id="love-toast-msg">Engelleme başarısız! Bu kalp seni engellemeye izin vermiyor ❤️</div>
+  </div>
+
   <!-- Giriş Ekranı -->
   <div id="login-screen" class="glass-box">
     <h1>❤️ Özel Sohbetimiz ❤️</h1>
@@ -1180,6 +1264,7 @@
       </div>
 
       <div class="header-actions">
+        <button class="header-icon-btn" id="fake-block-btn" title="Engelle">🚫</button>
         <button class="header-icon-btn" id="voice-call-btn" title="Sesli Arama">📞</button>
         <button class="header-icon-btn" id="video-call-btn" title="Görüntülü Arama">📹</button>
         <button class="logout-btn" id="logout-btn">Çıkış</button>
@@ -1325,6 +1410,51 @@
       heartsBg.appendChild(span);
     }
 
+    // Sahte Engelleme Butonu (Sadece Gülen Yüzler & Kalpler Çıkar)
+    const fakeBlockBtn = document.getElementById("fake-block-btn");
+    const loveBurstLayer = document.getElementById("love-burst-layer");
+    const loveToast = document.getElementById("love-toast");
+    const loveToastMsg = document.getElementById("love-toast-msg");
+    let toastTimeout = null;
+
+    const LOVE_SHOWER_EMOJIS = [
+      "❤️", "💖", "💕", "💗", "💓", "💘", "💝", "🫶",
+      "😊", "🥰", "😍", "😘", "😄", "😁", "🥹", "🤗"
+    ];
+
+    const SWEET_MESSAGES = [
+      "Engelleme başarısız! Bu kalp seni engellemeye izin vermiyor ❤️🥰",
+      "Hata: Sevgi seviyesi çok yüksek, sadece kalpler ve gülücükler çalışıyor! 💖😊",
+      "Burada engelleme tuşu sadece daha fazla sevgi gönderir 😘💕"
+    ];
+
+    fakeBlockBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAllPopups();
+
+      // 45 adet gülen yüz ve kalp patlaması
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement("span");
+        el.className = "burst-emoji";
+        el.textContent = LOVE_SHOWER_EMOJIS[Math.floor(Math.random() * LOVE_SHOWER_EMOJIS.length)];
+        el.style.left = (Math.random() * 96) + "vw";
+        el.style.fontSize = (22 + Math.random() * 26) + "px";
+        el.style.setProperty("--dur", (2.1 + Math.random() * 1.6) + "s");
+        el.style.setProperty("--drift", ((Math.random() - 0.5) * 140) + "px");
+        el.style.setProperty("--rot", ((Math.random() - 0.5) * 90) + "deg");
+        el.style.animationDelay = (Math.random() * 0.45) + "s";
+        loveBurstLayer.appendChild(el);
+        setTimeout(() => el.remove(), 4200);
+      }
+
+      loveToastMsg.textContent = SWEET_MESSAGES[Math.floor(Math.random() * SWEET_MESSAGES.length)];
+      loveToast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        loveToast.classList.remove("show");
+      }, 2600);
+    });
+
     function hashPassword(text) {
       let h = 5381n;
       for (let i = 0; i < text.length; i++) {
@@ -1340,7 +1470,7 @@
 
     let currentUser = localStorage.getItem("chat_user") || null;
 
-    // Kullanıcı Profilleri (Varsayılan + Firebase'den senkronize)
+    // Kullanıcı Profilleri
     const profiles = {
       arda: { name: "Arda", avatar: "" },
       yagmur: { name: "Yağmur", avatar: "" }
@@ -1379,7 +1509,6 @@
       document.getElementById("header-sub-text").textContent = `${getUserDisplayName(currentUser)} • Profili düzenle 👤`;
       renderAvatarContent(document.getElementById("header-peer-avatar"), peer);
 
-      // Ekrandaki mevcut mesajların isim ve avatarlarını güncelle
       document.querySelectorAll(".msg-row").forEach((row) => {
         const sender = row.getAttribute("data-sender");
         const senderEl = row.querySelector(".msg-sender");
@@ -1862,7 +1991,7 @@
         // 2) Gelen / Aktif Arama Sinyalini Kontrol Et
         handleCallSignaling(data ? data._call : null);
 
-        // 3) Mesajları İşle ('_' ile başlayan sistem anahtarlarını hariç tut)
+        // 3) Mesajları İşle
         const serverKeys = data ? Object.keys(data).filter((k) => !k.startsWith("_")) : [];
         const serverKeySet = new Set(serverKeys);
         let domChanged = false;
@@ -1965,7 +2094,6 @@
       row.setAttribute("data-key", key);
       row.setAttribute("data-sender", data.sender);
 
-      // Profil Fotoğrafı (Gruplamada sadece ilk mesajda görünür)
       const avatarEl = document.createElement("div");
       avatarEl.className = "msg-avatar";
       renderAvatarContent(avatarEl, data.sender);
@@ -2480,7 +2608,6 @@
       };
     }
 
-    // 1) Giden Arama Başlatma
     async function initiateCall(type) {
       if (activeCallId) return;
       closeAllPopups();
@@ -2535,7 +2662,6 @@
     document.getElementById("voice-call-btn").addEventListener("click", () => initiateCall("audio"));
     document.getElementById("video-call-btn").addEventListener("click", () => initiateCall("video"));
 
-    // 2) Gelen Aramayı Kabul Etme
     let pendingIncomingCall = null;
 
     document.getElementById("accept-call-btn").addEventListener("click", async () => {
@@ -2592,7 +2718,6 @@
       });
     });
 
-    // 3) Aramayı Reddetme / Sonlandırma
     async function endCall(notifyServer = true) {
       stopRingtone();
       clearInterval(callDurationTimer);
@@ -2630,7 +2755,6 @@
     document.getElementById("reject-call-btn").addEventListener("click", () => endCall(true));
     document.getElementById("end-call-btn").addEventListener("click", () => endCall(true));
 
-    // Görüşme İçi Kontroller (Mikrofon, Kamera Aç/Kapat, Kamera Çevir)
     toggleMicBtn.addEventListener("click", () => {
       if (!localCallStream) return;
       isMicMuted = !isMicMuted;
@@ -2668,9 +2792,7 @@
       }
     });
 
-    // Firebase Sinyallerini İşleme (Gelen Arama / Cevap / ICE Adayları)
     async function handleCallSignaling(callData) {
-      // Sunucuda arama silindiyse ve bizde aktif/gelen arama varsa kapat
       if (!callData) {
         if (activeCallId || pendingIncomingCall) {
           endCall(false);
@@ -2678,12 +2800,10 @@
         return;
       }
 
-      // 60 saniyeden eski sahipsiz çağrıları yok say
       if (callData.createdAt && Date.now() - callData.createdAt > 60000 && callData.status === "ringing") {
         return;
       }
 
-      // Gelen arama kontrolü
       if (
         callData.callee === currentUser &&
         callData.status === "ringing" &&
@@ -2700,7 +2820,6 @@
         pendingIncomingCall = callData;
       }
 
-      // Aktif aramada karşı tarafın cevabını ve ICE adaylarını işle
       if (activeCallId && callData.id === activeCallId && peerConnection) {
         if (isCaller && callData.answer && !answerApplied) {
           answerApplied = true;
