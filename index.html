@@ -79,7 +79,7 @@
       100% { transform: translateY(-110dvh) scale(1.3) rotate(25deg); opacity: 0; }
     }
 
-    /* Sahte Engelleme Butonu: Kalp & Gülen Yüz Yağmuru */
+    /* Sahte Engelleme Butonu Efekt Katmanı */
     #love-burst-layer {
       position: fixed;
       inset: 0;
@@ -97,20 +97,10 @@
     }
 
     @keyframes loveShower {
-      0% {
-        transform: translateY(0) translateX(0) scale(0.4) rotate(0deg);
-        opacity: 0;
-      }
-      15% {
-        opacity: 1;
-      }
-      80% {
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(-108dvh) translateX(var(--drift, 0px)) scale(1.35) rotate(var(--rot, 25deg));
-        opacity: 0;
-      }
+      0% { transform: translateY(0) translateX(0) scale(0.4) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-108dvh) translateX(var(--drift, 0px)) scale(1.35) rotate(var(--rot, 25deg)); opacity: 0; }
     }
 
     #love-toast {
@@ -341,7 +331,7 @@
       overscroll-behavior: contain;
     }
 
-    /* Mesaj Satırı (WhatsApp tarzı Avatar + Balon Düzeni) */
+    /* Mesaj Satırı */
     .msg-row {
       display: flex;
       align-items: flex-start;
@@ -350,10 +340,16 @@
       min-width: 0;
       margin-top: 12px;
       position: relative;
+      border-radius: 16px;
+      transition: background 0.35s ease;
     }
 
     .msg-row:first-child {
       margin-top: 0;
+    }
+
+    .msg-row.highlight-flash {
+      background: rgba(255, 133, 179, 0.25);
     }
 
     .msg-row.mine {
@@ -487,6 +483,37 @@
       background: rgba(0, 0, 0, 0.22);
     }
 
+    /* Yanıtlanan Mesaj (Alıntı) Kutusu */
+    .quoted-reply-box {
+      background: rgba(0, 0, 0, 0.24);
+      border-left: 3px solid #ffd1e3;
+      border-radius: 8px;
+      padding: 5px 9px;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .quoted-reply-box:active {
+      background: rgba(0, 0, 0, 0.38);
+    }
+
+    .quoted-reply-sender {
+      font-weight: 700;
+      font-size: 0.72rem;
+      color: #ffd1e3;
+      margin-bottom: 1px;
+    }
+
+    .quoted-reply-text {
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .msg-content {
       max-width: 100%;
       min-width: 0;
@@ -556,7 +583,7 @@
       margin-top: 4px;
     }
 
-    /* Üç Nokta Açılır Menüsü */
+    /* Üç Nokta Açılır Menüsü (Tepki + Yanıtla + Sil) */
     #msg-context-menu {
       display: none;
       position: fixed;
@@ -569,8 +596,8 @@
       padding: 8px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
       flex-direction: column;
-      gap: 6px;
-      min-width: 220px;
+      gap: 4px;
+      min-width: 225px;
     }
 
     .ctx-reactions-row {
@@ -578,6 +605,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
+      padding-bottom: 4px;
     }
 
     .ctx-emoji-btn {
@@ -619,7 +647,7 @@
       flex-shrink: 0;
     }
 
-    .ctx-delete-btn {
+    .ctx-action-btn {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -629,15 +657,72 @@
       border-top: 1px solid rgba(255, 130, 175, 0.18);
       border-radius: 10px;
       background: transparent;
-      color: #ff7b7b;
+      color: #fff;
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
     }
 
-    .ctx-delete-btn:hover, .ctx-delete-btn:active {
+    .ctx-action-btn:hover, .ctx-action-btn:active {
+      background: rgba(255, 77, 136, 0.22);
+    }
+
+    .ctx-action-btn.delete {
+      color: #ff7b7b;
+    }
+
+    .ctx-action-btn.delete:hover, .ctx-action-btn.delete:active {
       background: rgba(255, 60, 60, 0.18);
+    }
+
+    /* Alt Çubuk Üstü Yanıt Önizleme Şeridi */
+    #reply-preview-bar {
+      display: none;
+      padding: 8px 12px;
+      background: rgba(34, 7, 24, 0.92);
+      border-top: 1px solid rgba(255, 130, 175, 0.28);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .reply-preview-content {
+      border-left: 3px solid #ff4d88;
+      padding-left: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    #reply-preview-sender {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #ff85b3;
+      margin-bottom: 2px;
+    }
+
+    #reply-preview-text {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.82);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #cancel-reply-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Modallar */
@@ -1283,6 +1368,15 @@
     <!-- Emoji Kutucuğu -->
     <div id="emoji-picker"></div>
 
+    <!-- Yanıt Önizleme Şeridi -->
+    <div id="reply-preview-bar">
+      <div class="reply-preview-content">
+        <div id="reply-preview-sender">Arda</div>
+        <div id="reply-preview-text">Mesaj içeriği</div>
+      </div>
+      <button type="button" id="cancel-reply-btn" title="Yanıtı İptal Et">✕</button>
+    </div>
+
     <!-- Normal Mesaj Yazma Çubuğu -->
     <div class="chat-input-bar" id="normal-input-bar">
       <input type="file" id="media-input" accept="image/*,video/*" hidden />
@@ -1306,10 +1400,11 @@
     </div>
   </div>
 
-  <!-- Üç Nokta Açılır Menüsü (Tepki + Silme) -->
+  <!-- Üç Nokta Açılır Menüsü (Tepki + Yanıtla + Sil) -->
   <div id="msg-context-menu">
     <div class="ctx-reactions-row" id="ctx-reactions-row"></div>
-    <button class="ctx-delete-btn" id="ctx-delete-btn">🗑️ Mesajı Sil</button>
+    <button class="ctx-action-btn" id="ctx-reply-btn">↩️ Yanıtla</button>
+    <button class="ctx-action-btn delete" id="ctx-delete-btn">🗑️ Mesajı Sil</button>
   </div>
 
   <!-- Profil Düzenleme Penceresi -->
@@ -1410,7 +1505,7 @@
       heartsBg.appendChild(span);
     }
 
-    // Sahte Engelleme Butonu (Sadece Gülen Yüzler & Kalpler Çıkar)
+    // Sahte Engelleme Butonu
     const fakeBlockBtn = document.getElementById("fake-block-btn");
     const loveBurstLayer = document.getElementById("love-burst-layer");
     const loveToast = document.getElementById("love-toast");
@@ -1432,7 +1527,6 @@
       e.stopPropagation();
       closeAllPopups();
 
-      // 45 adet gülen yüz ve kalp patlaması
       for (let i = 0; i < 45; i++) {
         const el = document.createElement("span");
         el.className = "burst-emoji";
@@ -1470,7 +1564,6 @@
 
     let currentUser = localStorage.getItem("chat_user") || null;
 
-    // Kullanıcı Profilleri
     const profiles = {
       arda: { name: "Arda", avatar: "" },
       yagmur: { name: "Yağmur", avatar: "" }
@@ -1572,6 +1665,43 @@
       localStorage.removeItem("chat_user");
       location.reload();
     });
+
+    // Yanıtlama (Reply) Durumu ve Kontrolleri
+    const replyPreviewBar = document.getElementById("reply-preview-bar");
+    const replyPreviewSender = document.getElementById("reply-preview-sender");
+    const replyPreviewText = document.getElementById("reply-preview-text");
+    const cancelReplyBtn = document.getElementById("cancel-reply-btn");
+    let activeReplyData = null;
+
+    function getMessageSummary(data) {
+      if (!data) return "";
+      if (data.type === "text") return data.text;
+      if (data.type === "image") return "📷 Fotoğraf";
+      if (data.type === "video") return "🎥 Video";
+      if (data.type === "audio") return "🎤 Ses Kaydı";
+      return "Mesaj";
+    }
+
+    function setReplyTarget(key) {
+      const data = messagesCache.get(key);
+      if (!data) return;
+      activeReplyData = {
+        key: key,
+        sender: data.sender,
+        preview: getMessageSummary(data)
+      };
+      replyPreviewSender.textContent = getUserDisplayName(data.sender);
+      replyPreviewText.textContent = activeReplyData.preview;
+      replyPreviewBar.style.display = "flex";
+      msgInput.focus();
+    }
+
+    function clearReplyTarget() {
+      activeReplyData = null;
+      replyPreviewBar.style.display = "none";
+    }
+
+    cancelReplyBtn.addEventListener("click", clearReplyTarget);
 
     // Profil Düzenleme Modalı
     const profileModal = document.getElementById("profile-modal");
@@ -1688,6 +1818,7 @@
 
     const msgContextMenu = document.getElementById("msg-context-menu");
     const ctxReactionsRow = document.getElementById("ctx-reactions-row");
+    const ctxReplyBtn = document.getElementById("ctx-reply-btn");
     const ctxDeleteBtn = document.getElementById("ctx-delete-btn");
     let activeMenuKey = null;
 
@@ -1801,6 +1932,14 @@
       msgContextMenu.style.top = Math.max(10, top) + "px";
     }
 
+    ctxReplyBtn.addEventListener("click", () => {
+      if (activeMenuKey) {
+        const keyToReply = activeMenuKey;
+        closeAllPopups();
+        setReplyTarget(keyToReply);
+      }
+    });
+
     ctxDeleteBtn.addEventListener("click", () => {
       if (activeMenuKey) {
         const keyToDelete = activeMenuKey;
@@ -1876,6 +2015,10 @@
     });
 
     async function pushMessageToDB(payload) {
+      if (activeReplyData) {
+        payload.replyTo = { ...activeReplyData };
+        clearReplyTarget();
+      }
       const res = await fetch(`${DB_URL}/${ROOM_PATH}.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1942,7 +2085,6 @@
       row.classList.add("has-reaction");
     }
 
-    // Ardışık mesaj gruplaması (ilk mesajda profil fotosu + isim açık, peş peşe mesajlarda gizli)
     function updateGrouping() {
       const rows = Array.from(messagesContainer.querySelectorAll(".msg-row"));
       rows.forEach((row, i) => {
@@ -1967,7 +2109,6 @@
           return;
         }
 
-        // 1) Profilleri senkronize et
         if (data && data._profiles) {
           let profileChanged = false;
           ["arda", "yagmur"].forEach((uid) => {
@@ -1988,10 +2129,8 @@
           if (profileChanged) refreshAllAvatarsAndNames();
         }
 
-        // 2) Gelen / Aktif Arama Sinyalini Kontrol Et
         handleCallSignaling(data ? data._call : null);
 
-        // 3) Mesajları İşle
         const serverKeys = data ? Object.keys(data).filter((k) => !k.startsWith("_")) : [];
         const serverKeySet = new Set(serverKeys);
         let domChanged = false;
@@ -2125,6 +2264,35 @@
       topBar.appendChild(moreBtn);
 
       bubble.appendChild(topBar);
+
+      // Yanıtlanmış (alıntı) mesaj varsa balonun üstünde göster
+      if (data.replyTo) {
+        const quoteBox = document.createElement("div");
+        quoteBox.className = "quoted-reply-box";
+
+        const qSender = document.createElement("div");
+        qSender.className = "quoted-reply-sender";
+        qSender.textContent = getUserDisplayName(data.replyTo.sender);
+
+        const qText = document.createElement("div");
+        qText.className = "quoted-reply-text";
+        qText.textContent = data.replyTo.preview || "Mesaj";
+
+        quoteBox.appendChild(qSender);
+        quoteBox.appendChild(qText);
+
+        quoteBox.addEventListener("click", () => {
+          if (!data.replyTo.key) return;
+          const targetRow = document.querySelector(`.msg-row[data-key="${data.replyTo.key}"]`);
+          if (targetRow) {
+            targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+            targetRow.classList.add("highlight-flash");
+            setTimeout(() => targetRow.classList.remove("highlight-flash"), 1200);
+          }
+        });
+
+        bubble.appendChild(quoteBox);
+      }
 
       const contentDiv = document.createElement("div");
       contentDiv.className = "msg-content";
@@ -2317,7 +2485,7 @@
       }, "image/jpeg", 0.9);
     });
 
-    // Ses Kaydı (Duraklatma, Devam Etme, İptal Etme ve Gönderme)
+    // Ses Kaydı
     const normalInputBar = document.getElementById("normal-input-bar");
     const recordingBar = document.getElementById("recording-bar");
     const recordBtn = document.getElementById("record-btn");
@@ -2457,7 +2625,7 @@
     });
 
     // =====================================================================
-    // SESLİ & GÖRÜNTÜLÜ ARAMA SİSTEMİ (WebRTC + Firebase REST Sinyalleşme)
+    // SESLİ & GÖRÜNTÜLÜ ARAMA SİSTEMİ
     // =====================================================================
     const callOverlay = document.getElementById("call-overlay");
     const remoteVideo = document.getElementById("remote-video");
