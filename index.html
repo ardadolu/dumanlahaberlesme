@@ -205,21 +205,21 @@
     }
 
     .chat-header {
-      padding: 10px 12px;
+      padding: 10px 10px;
       padding-top: max(10px, env(safe-area-inset-top));
       background: rgba(255, 77, 136, 0.16);
       border-bottom: 1px solid rgba(255, 130, 175, 0.2);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
       cursor: pointer;
       padding: 4px 6px 4px 2px;
@@ -232,8 +232,8 @@
     }
 
     .header-avatar {
-      width: 36px;
-      height: 36px;
+      width: 35px;
+      height: 35px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #ff85b3;
@@ -242,7 +242,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #fff;
       flex-shrink: 0;
       overflow: hidden;
@@ -262,7 +262,7 @@
     }
 
     .chat-header h2 {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: #ff9ec2;
       white-space: nowrap;
       overflow: hidden;
@@ -270,7 +270,7 @@
     }
 
     .header-sub {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: rgba(255, 220, 235, 0.72);
       white-space: nowrap;
       overflow: hidden;
@@ -280,7 +280,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -288,20 +288,26 @@
       background: rgba(255, 77, 136, 0.24);
       border: 1px solid rgba(255, 133, 179, 0.35);
       color: #fff;
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: transform 0.12s, background 0.2s;
     }
 
-    .header-icon-btn:active {
+    .header-icon-btn:active, .header-icon-btn.active {
       transform: scale(0.92);
-      background: rgba(255, 77, 136, 0.48);
+      background: rgba(255, 77, 136, 0.5);
+    }
+
+    .header-icon-btn.muted {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.22);
+      opacity: 0.8;
     }
 
     #fake-block-btn {
@@ -313,10 +319,80 @@
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
+    }
+
+    /* Bildirim & Susturma Açılır Menüsü */
+    #notif-menu {
+      display: none;
+      position: absolute;
+      top: calc(58px + env(safe-area-inset-top));
+      right: 12px;
+      z-index: 35;
+      background: rgba(34, 7, 24, 0.97);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 130, 175, 0.4);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.68);
+      flex-direction: column;
+      gap: 3px;
+      width: 230px;
+    }
+
+    .notif-menu-header {
+      padding: 6px 10px 8px 10px;
+      border-bottom: 1px solid rgba(255, 130, 175, 0.18);
+      margin-bottom: 3px;
+    }
+
+    .notif-menu-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ff9ec2;
+    }
+
+    .notif-menu-status {
+      font-size: 0.72rem;
+      color: rgba(255, 220, 235, 0.78);
+      margin-top: 2px;
+    }
+
+    .notif-opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 11px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .notif-opt-btn:hover, .notif-opt-btn:active {
+      background: rgba(255, 77, 136, 0.24);
+    }
+
+    .notif-opt-btn.highlight {
+      color: #7ee8fa;
+      font-weight: 600;
+    }
+
+    .notif-opt-btn.unmute {
+      color: #86efac;
+      font-weight: 600;
+      border-top: 1px solid rgba(255, 130, 175, 0.18);
+      margin-top: 3px;
+      padding-top: 10px;
     }
 
     #messages-container {
@@ -583,7 +659,7 @@
       margin-top: 4px;
     }
 
-    /* Üç Nokta Açılır Menüsü (Tepki + Yanıtla + Sil) */
+    /* Üç Nokta Açılır Menüsü */
     #msg-context-menu {
       display: none;
       position: fixed;
@@ -1349,11 +1425,27 @@
       </div>
 
       <div class="header-actions">
+        <button class="header-icon-btn" id="notif-bell-btn" title="Bildirimler ve Susturma">🔔</button>
         <button class="header-icon-btn" id="fake-block-btn" title="Engelle">🚫</button>
         <button class="header-icon-btn" id="voice-call-btn" title="Sesli Arama">📞</button>
         <button class="header-icon-btn" id="video-call-btn" title="Görüntülü Arama">📹</button>
         <button class="logout-btn" id="logout-btn">Çıkış</button>
       </div>
+    </div>
+
+    <!-- Bildirim & Süreli Susturma Menüsü -->
+    <div id="notif-menu">
+      <div class="notif-menu-header">
+        <div class="notif-menu-title" id="notif-menu-title">Bildirim Ayarları</div>
+        <div class="notif-menu-status" id="notif-menu-status">Bildirimler aktif</div>
+      </div>
+      <button type="button" class="notif-opt-btn highlight" id="enable-browser-notif-btn">🔔 Tarayıcı Bildirimlerini Aç</button>
+      <button type="button" class="notif-opt-btn" data-mute-ms="900000">🔕 15 Dakika Sustur</button>
+      <button type="button" class="notif-opt-btn" data-mute-ms="3600000">🔕 1 Saat Sustur</button>
+      <button type="button" class="notif-opt-btn" data-mute-ms="21600000">🔕 6 Saat Sustur</button>
+      <button type="button" class="notif-opt-btn" data-mute-ms="86400000">🔕 1 Gün Sustur</button>
+      <button type="button" class="notif-opt-btn" data-mute-ms="forever">🔕 Daima Sustur</button>
+      <button type="button" class="notif-opt-btn unmute" id="unmute-notif-btn" style="display: none;">🔊 Bildirimleri Aç</button>
     </div>
 
     <div id="messages-container"></div>
@@ -1490,6 +1582,7 @@
 
     const CLOUD_NAME = "bphswxd9";
     const UPLOAD_PRESET = "sohbet_yukleme";
+    const DEFAULT_PAGE_TITLE = "Arda ❤️ Yağmur | Özel Alan";
 
     // Arka plan kalpleri
     const heartsBg = document.getElementById("hearts-bg");
@@ -1599,7 +1692,7 @@
       if (!currentUser) return;
       const peer = getPeerUser();
       document.getElementById("welcome-title").textContent = getUserDisplayName(peer);
-      document.getElementById("header-sub-text").textContent = `${getUserDisplayName(currentUser)} • Profili düzenle 👤`;
+      updateMuteUI();
       renderAvatarContent(document.getElementById("header-peer-avatar"), peer);
 
       document.querySelectorAll(".msg-row").forEach((row) => {
@@ -1609,6 +1702,193 @@
         const avatarEl = row.querySelector(".msg-avatar");
         if (avatarEl) renderAvatarContent(avatarEl, sender);
       });
+    }
+
+    // =====================================================================
+    // BİLDİRİM & PROFILE ÖZEL SÜRELİ SUSTURMA SİSTEMİ
+    // =====================================================================
+    const notifBellBtn = document.getElementById("notif-bell-btn");
+    const notifMenu = document.getElementById("notif-menu");
+    const notifMenuTitle = document.getElementById("notif-menu-title");
+    const notifMenuStatus = document.getElementById("notif-menu-status");
+    const enableBrowserNotifBtn = document.getElementById("enable-browser-notif-btn");
+    const unmuteNotifBtn = document.getElementById("unmute-notif-btn");
+    let titleFlashInterval = null;
+
+    function getMuteStorageKey() {
+      return `mute_peer_until_${currentUser}`;
+    }
+
+    function getMuteState() {
+      if (!currentUser) return { muted: false, label: "Bildirimler aktif" };
+      const raw = localStorage.getItem(getMuteStorageKey());
+      if (!raw) return { muted: false, label: "Bildirimler aktif" };
+      if (raw === "forever") {
+        return { muted: true, label: "Daima susturuldu 🔕" };
+      }
+      const until = Number(raw);
+      if (!Number.isNaN(until) && until > Date.now()) {
+        const d = new Date(until);
+        const timeStr = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        const isTomorrow = d.getDate() !== new Date().getDate();
+        return {
+          muted: true,
+          label: `${isTomorrow ? "Yarın " : ""}${timeStr}'e kadar susturuldu`
+        };
+      }
+      // Süre dolmuşsa otomatik temizle
+      localStorage.removeItem(getMuteStorageKey());
+      return { muted: false, label: "Bildirimler aktif" };
+    }
+
+    function isPeerMuted() {
+      return getMuteState().muted;
+    }
+
+    function updateMuteUI() {
+      if (!currentUser) return;
+      const peerName = getUserDisplayName(getPeerUser());
+      const state = getMuteState();
+
+      notifMenuTitle.textContent = `${peerName} Bildirimleri`;
+      notifMenuStatus.textContent = state.label;
+      notifBellBtn.textContent = state.muted ? "🔕" : "🔔";
+      notifBellBtn.classList.toggle("muted", state.muted);
+      unmuteNotifBtn.style.display = state.muted ? "flex" : "none";
+
+      const subEl = document.getElementById("header-sub-text");
+      if (state.muted) {
+        subEl.textContent = `🔕 ${state.label}`;
+      } else {
+        subEl.textContent = `${getUserDisplayName(currentUser)} • Profili düzenle 👤`;
+      }
+
+      if ("Notification" in window) {
+        if (Notification.permission === "granted") {
+          enableBrowserNotifBtn.style.display = "none";
+        } else {
+          enableBrowserNotifBtn.style.display = "flex";
+        }
+      } else {
+        enableBrowserNotifBtn.style.display = "none";
+      }
+    }
+
+    function setPeerMute(durationValue) {
+      if (!currentUser) return;
+      if (durationValue === "forever") {
+        localStorage.setItem(getMuteStorageKey(), "forever");
+      } else {
+        const until = Date.now() + Number(durationValue);
+        localStorage.setItem(getMuteStorageKey(), String(until));
+      }
+      updateMuteUI();
+      closeAllPopups();
+    }
+
+    function clearPeerMute() {
+      if (!currentUser) return;
+      localStorage.removeItem(getMuteStorageKey());
+      updateMuteUI();
+      closeAllPopups();
+    }
+
+    notifBellBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = notifMenu.style.display === "flex";
+      closeAllPopups();
+      if (!isOpen) {
+        updateMuteUI();
+        notifMenu.style.display = "flex";
+        notifBellBtn.classList.add("active");
+      }
+    });
+
+    enableBrowserNotifBtn.addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        alert("Bu tarayıcı sistem bildirimlerini desteklemiyor.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      updateMuteUI();
+      if (perm === "granted") {
+        new Notification("Bildirimler Açıldı ❤️", {
+          body: "Artık yeni mesaj ve aramalarda bildirim alacaksın."
+        });
+      } else if (perm === "denied") {
+        alert("Tarayıcı ayarlarından bu site için bildirim iznini açmalısın.");
+      }
+      closeAllPopups();
+    });
+
+    document.querySelectorAll("[data-mute-ms]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setPeerMute(btn.getAttribute("data-mute-ms"));
+      });
+    });
+
+    unmuteNotifBtn.addEventListener("click", clearPeerMute);
+
+    // Uygulama içi yumuşak bildirim sesi
+    function playNotificationChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.11); // A5
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+        setTimeout(() => ctx.close().catch(() => {}), 500);
+      } catch (e) {}
+    }
+
+    function startTitleFlash(label) {
+      if (titleFlashInterval) return;
+      let toggle = false;
+      titleFlashInterval = setInterval(() => {
+        document.title = toggle ? label : DEFAULT_PAGE_TITLE;
+        toggle = !toggle;
+      }, 1000);
+    }
+
+    function stopTitleFlash() {
+      if (titleFlashInterval) {
+        clearInterval(titleFlashInterval);
+        titleFlashInterval = null;
+      }
+      document.title = DEFAULT_PAGE_TITLE;
+    }
+
+    function notifyIncomingEvent(title, bodyText, tag = "chat-msg", requireInteraction = false) {
+      if (isPeerMuted()) return;
+
+      if (tag === "chat-msg") {
+        playNotificationChime();
+      }
+
+      if (document.hidden) {
+        startTitleFlash(`💌 ${title}`);
+        if ("Notification" in window && Notification.permission === "granted") {
+          try {
+            const notif = new Notification(title, {
+              body: bodyText,
+              icon: getUserAvatar(getPeerUser()) || undefined,
+              tag: tag,
+              requireInteraction: requireInteraction
+            });
+            notif.onclick = () => {
+              window.focus();
+              notif.close();
+            };
+          } catch (e) {}
+        }
+      }
     }
 
     const loginScreen = document.getElementById("login-screen");
@@ -1622,6 +1902,7 @@
     const messagesCache = new Map();
     let syncTimer = null;
     let firstLoadErrorShown = false;
+    let initialLoadDone = false;
 
     function scrollToBottom() {
       requestAnimationFrame(() => {
@@ -1666,7 +1947,7 @@
       location.reload();
     });
 
-    // Yanıtlama (Reply) Durumu ve Kontrolleri
+    // Yanıtlama (Reply) Durumu
     const replyPreviewBar = document.getElementById("reply-preview-bar");
     const replyPreviewSender = document.getElementById("reply-preview-sender");
     const replyPreviewText = document.getElementById("reply-preview-text");
@@ -1826,8 +2107,10 @@
       mediaMenu.style.display = "none";
       emojiPicker.style.display = "none";
       msgContextMenu.style.display = "none";
+      notifMenu.style.display = "none";
       cameraMenuBtn.classList.remove("active");
       emojiBtn.classList.remove("active");
+      notifBellBtn.classList.remove("active");
       activeMenuKey = null;
     }
 
@@ -1866,8 +2149,10 @@
         !mediaMenu.contains(e.target) &&
         !emojiPicker.contains(e.target) &&
         !msgContextMenu.contains(e.target) &&
+        !notifMenu.contains(e.target) &&
         e.target !== cameraMenuBtn &&
-        e.target !== emojiBtn
+        e.target !== emojiBtn &&
+        e.target !== notifBellBtn
       ) {
         closeAllPopups();
       }
@@ -2109,6 +2394,9 @@
           return;
         }
 
+        // Süreli susturma süresi dolduysa arayüzü otomatik güncelle
+        updateMuteUI();
+
         if (data && data._profiles) {
           let profileChanged = false;
           ["arda", "yagmur"].forEach((uid) => {
@@ -2161,6 +2449,13 @@
             messagesCache.set(key, msgData);
             renderMessage(key, msgData);
             domChanged = true;
+
+            // İlk yükleme bittikten sonra karşı taraftan yeni gelen her mesaj/medya/ses için bildirim gönder
+            if (initialLoadDone && msgData.sender !== currentUser) {
+              const senderName = getUserDisplayName(msgData.sender);
+              const summary = getMessageSummary(msgData);
+              notifyIncomingEvent(senderName, summary, "chat-msg", false);
+            }
           } else {
             const oldData = messagesCache.get(key);
             messagesCache.set(key, msgData);
@@ -2179,6 +2474,8 @@
           }
         }
 
+        initialLoadDone = true;
+
         if (domChanged) {
           updateGrouping();
           scrollToBottom();
@@ -2189,8 +2486,13 @@
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && currentUser) fetchMessages();
+      if (!document.hidden && currentUser) {
+        stopTitleFlash();
+        fetchMessages();
+      }
     });
+
+    window.addEventListener("focus", stopTitleFlash);
 
     function openChat() {
       loginScreen.style.display = "none";
@@ -2265,7 +2567,6 @@
 
       bubble.appendChild(topBar);
 
-      // Yanıtlanmış (alıntı) mesaj varsa balonun üstünde göster
       if (data.replyTo) {
         const quoteBox = document.createElement("div");
         quoteBox.className = "quoted-reply-box";
@@ -2665,8 +2966,10 @@
     let ringtoneInterval = null;
     let ringtoneCtx = null;
 
-    function startRingtone() {
+    function startRingtone(forcePlay = false) {
       stopRingtone();
+      // Gelen aramada susturma açıksa zil sesini çalma
+      if (!forcePlay && isPeerMuted()) return;
       try {
         ringtoneCtx = new (window.AudioContext || window.webkitAudioContext)();
         const playBeep = () => {
@@ -2806,7 +3109,7 @@
 
       setupCallUI(type, "outgoing");
       callStatusText.textContent = "Aranıyor...";
-      startRingtone();
+      startRingtone(true);
 
       await createPeerConnection(callId, "caller");
       const offer = await peerConnection.createOffer();
@@ -2836,6 +3139,7 @@
       if (!pendingIncomingCall) return;
       const callData = pendingIncomingCall;
       stopRingtone();
+      stopTitleFlash();
 
       try {
         localCallStream = await navigator.mediaDevices.getUserMedia({
@@ -2888,6 +3192,7 @@
 
     async function endCall(notifyServer = true) {
       stopRingtone();
+      stopTitleFlash();
       clearInterval(callDurationTimer);
       callDurationTimer = null;
 
@@ -2980,7 +3285,11 @@
       ) {
         pendingIncomingCall = callData;
         setupCallUI(callData.type, "incoming");
-        startRingtone();
+        startRingtone(false);
+
+        const callerName = getUserDisplayName(callData.caller);
+        const callText = callData.type === "video" ? "📹 Görüntülü arıyor..." : "📞 Sesli arıyor...";
+        notifyIncomingEvent(callerName, callText, "chat-call", true);
         return;
       }
 
