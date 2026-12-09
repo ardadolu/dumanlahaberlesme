@@ -28,7 +28,6 @@
       position: relative;
     }
 
-    /* Uçuşan Kalpler Arka Planı */
     .hearts-bg {
       position: fixed;
       inset: 0;
@@ -62,7 +61,6 @@
       border-radius: 24px;
     }
 
-    /* Giriş Ekranı */
     #login-screen {
       width: 90%;
       max-width: 380px;
@@ -103,7 +101,6 @@
 
     #login-error { color: #ff7b7b; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
 
-    /* Sohbet Ekranı */
     #chat-screen {
       display: none;
       width: 95%;
@@ -154,7 +151,6 @@
       font-size: 0.96rem;
       line-height: 1.42;
       word-wrap: break-word;
-      transition: opacity 0.2s, transform 0.2s;
     }
 
     .msg.mine {
@@ -213,7 +209,6 @@
       margin-top: 6px;
     }
 
-    /* Alt Mesaj Çubuğu */
     .chat-input-bar {
       padding: 8px 10px;
       padding-bottom: max(10px, env(safe-area-inset-bottom));
@@ -261,7 +256,6 @@
       border: none;
     }
 
-    /* Ses Kaydı Kontrol Çubuğu */
     #recording-bar {
       display: none;
       padding: 8px 10px;
@@ -342,7 +336,6 @@
       flex-shrink: 0;
     }
 
-    /* Mobil Ekran Düzenlemesi */
     @media (max-width: 600px) {
       #chat-screen {
         width: 100%;
@@ -359,7 +352,6 @@
       }
     }
 
-    /* Kamera Çekim Penceresi */
     #camera-modal {
       display: none;
       position: fixed;
@@ -424,7 +416,6 @@
 </head>
 <body>
 
-  <!-- Uçuşan Kalpler -->
   <div class="hearts-bg" id="hearts-bg"></div>
 
   <!-- Giriş Ekranı -->
@@ -461,7 +452,7 @@
       <button class="icon-btn" id="send-btn" title="Gönder">➤</button>
     </div>
 
-    <!-- Ses Kaydı Sırasında Açılan Kontrol Çubuğu -->
+    <!-- Ses Kaydı Kontrol Çubuğu -->
     <div id="recording-bar">
       <button class="icon-btn" id="cancel-record-btn" title="Kaydı Sil / İptal Et">🗑️</button>
       <div class="rec-status-box">
@@ -485,27 +476,14 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onChildAdded, onChildRemoved, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <script>
+    // Firebase REST API Adresi (WebSocket engellerinden etkilenmez)
+    const DB_URL = "https://dumanlahaberlesme-58b89-default-rtdb.europe-west1.firebasedatabase.app";
+    const ROOM_PATH = "arda_yagmur_gizli_oda_749182";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBwlRsuR43k7OPmcQiF3Ou__2GZOaO3WRk",
-      authDomain: "dumanlahaberlesme-58b89.firebaseapp.com",
-      databaseURL: "https://dumanlahaberlesme-58b89-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "dumanlahaberlesme-58b89",
-      storageBucket: "dumanlahaberlesme-58b89.firebasestorage.app",
-      messagingSenderId: "1008422133508",
-      appId: "1:1008422133508:web:a9868bef6d4d0167abba51",
-      measurementId: "G-NRCKPQRRTZ"
-    };
-
+    // Cloudinary Ayarları
     const CLOUD_NAME = "bphswxd9";
     const UPLOAD_PRESET = "sohbet_yukleme";
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const ROOM_PATH = "arda_yagmur_gizli_oda_749182";
 
     // Arka plan kalpleri
     const heartsBg = document.getElementById("hearts-bg");
@@ -544,6 +522,10 @@
     const mediaBtn = document.getElementById("media-btn");
     const mediaInput = document.getElementById("media-input");
     const uploadStatus = document.getElementById("upload-status");
+
+    const renderedKeys = new Set();
+    let syncTimer = null;
+    let firstLoadErrorShown = false;
 
     function scrollToBottom() {
       requestAnimationFrame(() => {
@@ -587,25 +569,65 @@
       location.reload();
     });
 
-    let listenerStarted = false;
+    // Firebase REST API Fonksiyonları
+    async function pushMessageToDB(payload) {
+      const res = await fetch(`${DB_URL}/${ROOM_PATH}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data.name;
+    }
+
+    async function fetchMessages() {
+      try {
+        const res = await fetch(`${DB_URL}/${ROOM_PATH}.json`);
+        const data = await res.json();
+        if (!res.ok) {
+          if (!firstLoadErrorShown) {
+            firstLoadErrorShown = true;
+            alert("Veritabanı okuma hatası: " + (data.error || res.status));
+          }
+          return;
+        }
+
+        const serverKeys = data ? Object.keys(data) : [];
+        const serverKeySet = new Set(serverKeys);
+
+        // Silinen mesajları ekrandan kaldır
+        for (const existingKey of [...renderedKeys]) {
+          if (!serverKeySet.has(existingKey)) {
+            const el = document.querySelector(`.msg[data-key="${existingKey}"]`);
+            if (el) el.remove();
+            renderedKeys.delete(existingKey);
+          }
+        }
+
+        // Yeni mesajları ekrana ekle
+        for (const key of serverKeys) {
+          if (!renderedKeys.has(key)) {
+            renderedKeys.add(key);
+            renderMessage(key, data[key]);
+          }
+        }
+      } catch (err) {
+        console.error("Bağlantı kontrol ediliyor:", err);
+      }
+    }
+
     function openChat() {
       loginScreen.style.display = "none";
       chatScreen.style.display = "flex";
       document.getElementById("welcome-title").textContent =
         currentUser === "arda" ? "❤️ Arda & Yağmur" : "❤️ Yağmur & Arda";
 
-      if (!listenerStarted) {
-        listenerStarted = true;
-        const roomRef = ref(db, ROOM_PATH);
-
-        onChildAdded(roomRef, (snapshot) => {
-          renderMessage(snapshot.key, snapshot.val());
-        });
-
-        onChildRemoved(roomRef, (snapshot) => {
-          const el = document.querySelector(`.msg[data-key="${snapshot.key}"]`);
-          if (el) el.remove();
-        });
+      fetchMessages();
+      if (!syncTimer) {
+        syncTimer = setInterval(fetchMessages, 2000);
       }
     }
 
@@ -614,7 +636,16 @@
     async function deleteMessage(key) {
       if (!confirm("Bu mesajı silmek istiyor musun?")) return;
       try {
-        await remove(ref(db, `${ROOM_PATH}/${key}`));
+        const res = await fetch(`${DB_URL}/${ROOM_PATH}/${key}.json`, {
+          method: "DELETE"
+        });
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.error || "Silinemedi");
+        }
+        const el = document.querySelector(`.msg[data-key="${key}"]`);
+        if (el) el.remove();
+        renderedKeys.delete(key);
       } catch (err) {
         alert("Mesaj silinemedi: " + err.message);
       }
@@ -680,19 +711,23 @@
       scrollToBottom();
     }
 
-    function sendText() {
+    async function sendText() {
       const text = msgInput.value.trim();
       if (!text) return;
-      push(ref(db, ROOM_PATH), {
-        sender: currentUser,
-        type: "text",
-        text: text,
-        time: Date.now()
-      }).catch((err) => {
-        alert("Mesaj gönderilemedi: " + err.message);
-      });
       msgInput.value = "";
       msgInput.focus();
+
+      try {
+        await pushMessageToDB({
+          sender: currentUser,
+          type: "text",
+          text: text,
+          time: Date.now()
+        });
+        await fetchMessages();
+      } catch (err) {
+        alert("Mesaj gönderilemedi: " + err.message);
+      }
     }
 
     document.getElementById("send-btn").addEventListener("click", sendText);
@@ -730,12 +765,13 @@
         const url = await uploadToCloudinary(file, file.name, "auto");
         const type = file.type.startsWith("video") ? "video" : "image";
 
-        await push(ref(db, ROOM_PATH), {
+        await pushMessageToDB({
           sender: currentUser,
           type: type,
           url: url,
           time: Date.now()
         });
+        await fetchMessages();
       } catch (err) {
         alert("Dosya yüklenemedi: " + err.message);
       } finally {
@@ -802,12 +838,13 @@
       cameraCanvas.toBlob(async (blob) => {
         try {
           const url = await uploadToCloudinary(blob, `foto_${Date.now()}.jpg`, "image");
-          await push(ref(db, ROOM_PATH), {
+          await pushMessageToDB({
             sender: currentUser,
             type: "image",
             url: url,
             time: Date.now()
           });
+          await fetchMessages();
         } catch (err) {
           alert("Fotoğraf gönderilemedi: " + err.message);
         } finally {
@@ -868,7 +905,6 @@
       }
     }
 
-    // 1) Kaydı Başlat
     recordBtn.addEventListener("click", async () => {
       try {
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -896,12 +932,13 @@
 
           try {
             const url = await uploadToCloudinary(audioBlob, `ses_${Date.now()}.${ext}`, "video");
-            await push(ref(db, ROOM_PATH), {
+            await pushMessageToDB({
               sender: currentUser,
               type: "audio",
               url: url,
               time: Date.now()
             });
+            await fetchMessages();
           } catch (err) {
             alert("Ses gönderilemedi: " + err.message);
           } finally {
@@ -920,7 +957,6 @@
       }
     });
 
-    // 2) Kaydı Duraklat / Devam Et
     pauseRecordBtn.addEventListener("click", () => {
       if (!mediaRecorder) return;
       if (mediaRecorder.state === "recording") {
@@ -938,7 +974,6 @@
       }
     });
 
-    // 3) Kaydederken Sil / İptal Et
     cancelRecordBtn.addEventListener("click", () => {
       shouldSendAudio = false;
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
@@ -948,7 +983,6 @@
       }
     });
 
-    // 4) Kaydı Bitir ve Gönder
     sendRecordBtn.addEventListener("click", () => {
       shouldSendAudio = true;
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
