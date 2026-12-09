@@ -16,6 +16,39 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Sayfa Geneli İnce ve Tema Uyumlu Kaydırma Çubuğu */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 105, 160, 0.42) transparent;
+    }
+
+    *::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+      background: transparent;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: transparent;
+      border: none;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: rgba(255, 105, 160, 0.42);
+      border-radius: 999px;
+      border: none;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 105, 160, 0.72);
+    }
+
+    *::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
     html, body {
       width: 100%;
       height: 100dvh;
@@ -108,6 +141,7 @@
       height: 92dvh;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
     }
 
     .chat-header {
@@ -135,80 +169,453 @@
 
     #messages-container {
       flex: 1;
-      padding: 14px;
+      padding: 14px 12px 18px 14px;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 10px;
       overscroll-behavior: contain;
     }
 
-    .msg {
+    /* Mesaj Satırı ve Ardışık Gruplama */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
       max-width: 82%;
-      padding: 10px 14px;
-      border-radius: 18px;
-      font-size: 0.96rem;
-      line-height: 1.42;
-      word-wrap: break-word;
+      margin-top: 12px;
+      position: relative;
     }
 
-    .msg.mine {
+    .msg-row:first-child {
+      margin-top: 0;
+    }
+
+    .msg-row.mine {
       align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.theirs {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    /* Peş peşe mesajlarda bitişik dizilim */
+    .msg-row.grouped-prev {
+      margin-top: 2px;
+    }
+
+    .msg-row.grouped-prev .msg-sender {
+      display: none;
+    }
+
+    .msg-row.has-reaction {
+      margin-bottom: 12px;
+    }
+
+    .msg-bubble {
+      padding: 8px 12px 6px 12px;
+      border-radius: 18px;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      word-wrap: break-word;
+      position: relative;
+      min-width: 78px;
+    }
+
+    .msg-row.mine .msg-bubble {
       background: linear-gradient(135deg, #ff4d88, #c91856);
       border-bottom-right-radius: 4px;
     }
 
-    .msg.theirs {
-      align-self: flex-start;
+    .msg-row.theirs .msg-bubble {
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 130, 175, 0.2);
+      border: 1px solid rgba(255, 130, 175, 0.22);
       border-bottom-left-radius: 4px;
     }
 
-    .msg-top {
+    /* Bitişik kutucuk köşe yuvarlatmaları */
+    .msg-row.mine.grouped-prev .msg-bubble { border-top-right-radius: 5px; }
+    .msg-row.mine.grouped-next .msg-bubble { border-bottom-right-radius: 5px; }
+    .msg-row.theirs.grouped-prev .msg-bubble { border-top-left-radius: 5px; }
+    .msg-row.theirs.grouped-next .msg-bubble { border-bottom-left-radius: 5px; }
+
+    .msg-top-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 3px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 2px;
     }
 
-    .msg-sender { font-size: 0.72rem; opacity: 0.85; font-weight: 600; }
-
-    .delete-msg-btn {
-      background: rgba(0, 0, 0, 0.22);
-      border: none;
-      color: rgba(255, 255, 255, 0.8);
+    .msg-sender {
       font-size: 0.72rem;
-      padding: 2px 6px;
-      border-radius: 8px;
+      opacity: 0.88;
+      font-weight: 600;
+    }
+
+    .msg-row.grouped-prev .msg-top-bar {
+      justify-content: flex-end;
+      margin-bottom: 0;
+    }
+
+    .more-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0 3px;
+      line-height: 1;
       cursor: pointer;
-      line-height: 1.2;
+      border-radius: 6px;
+      margin-left: auto;
     }
 
-    .delete-msg-btn:active {
-      background: rgba(0, 0, 0, 0.45);
-      transform: scale(0.92);
+    .more-btn:hover, .more-btn:active {
+      color: #fff;
+      background: rgba(0, 0, 0, 0.22);
     }
 
-    .msg-time { font-size: 0.68rem; opacity: 0.72; text-align: right; margin-top: 4px; }
+    .msg-content {
+      padding-right: 4px;
+    }
 
-    .msg img, .msg video {
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .msg-time {
+      font-size: 0.66rem;
+      opacity: 0.72;
+    }
+
+    .msg-status {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      color: rgba(255, 255, 255, 0.65);
+      line-height: 1;
+    }
+
+    .msg-status.seen {
+      color: #5ce1e6;
+      text-shadow: 0 0 6px rgba(92, 225, 230, 0.45);
+    }
+
+    /* Mesaj Altı Tepki (Emoji) Kutucuğu */
+    .reaction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(36, 8, 26, 0.92);
+      border: 1px solid rgba(255, 130, 175, 0.38);
+      border-radius: 12px;
+      padding: 2px 7px;
+      font-size: 0.82rem;
+      margin-top: -7px;
+      z-index: 2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .msg-row.mine .reaction-pill {
+      margin-right: 8px;
+    }
+
+    .msg-row.theirs .reaction-pill {
+      margin-left: 8px;
+    }
+
+    .msg-bubble img, .msg-bubble video {
       max-width: 100%;
       max-height: 260px;
       border-radius: 12px;
-      margin-top: 6px;
+      margin-top: 4px;
       display: block;
     }
 
-    .msg audio {
+    .msg-bubble audio {
       width: 215px;
       max-width: 100%;
       height: 38px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
+    /* Üç Nokta Açılır Menüsü (Tepki Bırakma + Silme) */
+    #msg-context-menu {
+      display: none;
+      position: fixed;
+      z-index: 40;
+      background: rgba(32, 6, 23, 0.97);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 130, 175, 0.42);
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+    }
+
+    .ctx-reactions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .ctx-emoji-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.35rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .ctx-emoji-btn:hover, .ctx-emoji-btn:active {
+      background: rgba(255, 77, 136, 0.28);
+      transform: scale(1.18);
+    }
+
+    .ctx-emoji-btn.selected {
+      background: rgba(255, 77, 136, 0.42);
+      border: 1px solid rgba(255, 158, 194, 0.5);
+    }
+
+    .ctx-customize-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 130, 175, 0.28);
+      color: #ff9ec2;
+      font-size: 0.85rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ctx-delete-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 12px;
+      border: none;
+      border-top: 1px solid rgba(255, 130, 175, 0.18);
+      border-radius: 10px;
+      background: transparent;
+      color: #ff7b7b;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .ctx-delete-btn:hover, .ctx-delete-btn:active {
+      background: rgba(255, 60, 60, 0.18);
+    }
+
+    /* Tepki Emojilerini Kişiselleştirme Penceresi */
+    #custom-reactions-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 2, 8, 0.82);
+      backdrop-filter: blur(8px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .custom-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(36, 7, 25, 0.98);
+      border: 1px solid rgba(255, 130, 175, 0.38);
+      border-radius: 22px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .custom-modal-card h3 {
+      font-size: 1.05rem;
+      color: #ff9ec2;
+      margin-bottom: 6px;
+    }
+
+    .custom-modal-card p {
+      font-size: 0.8rem;
+      color: #e8b8cb;
+      margin-bottom: 14px;
+    }
+
+    .selected-slots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+    }
+
+    .slot-pill {
+      font-size: 1.4rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 77, 136, 0.22);
+      border: 1px solid rgba(255, 130, 175, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .emoji-pool {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .pool-item {
+      font-size: 1.35rem;
+      background: transparent;
+      border: none;
+      padding: 5px 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pool-item.picked {
+      background: rgba(255, 77, 136, 0.38);
+      outline: 1px solid #ff85b3;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .modal-btn.cancel { background: rgba(255, 255, 255, 0.14); }
+    .modal-btn.save { background: linear-gradient(135deg, #ff4d88, #d61c5e); }
+
+    /* Açılır Kamera/Galeri Seçim Menüsü */
+    #media-menu {
+      display: none;
+      position: absolute;
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      left: 10px;
+      z-index: 15;
+      background: rgba(34, 7, 24, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 130, 175, 0.38);
+      border-radius: 18px;
+      padding: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      flex-direction: column;
+      gap: 4px;
+      min-width: 185px;
+    }
+
+    .media-option-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .media-option-btn:active, .media-option-btn:hover {
+      background: rgba(255, 77, 136, 0.25);
+    }
+
+    /* Açılır Emoji Kutucuğu */
+    #emoji-picker {
+      display: none;
+      position: absolute;
+      bottom: calc(66px + env(safe-area-inset-bottom));
+      left: 10px;
+      right: 10px;
+      max-width: 360px;
+      z-index: 15;
+      background: rgba(34, 7, 24, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 130, 175, 0.38);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .emoji-item {
+      background: transparent;
+      border: none;
+      font-size: 1.45rem;
+      padding: 6px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    .emoji-item:active {
+      background: rgba(255, 77, 136, 0.3);
+      transform: scale(1.18);
+    }
+
+    /* Alt Mesaj Çubuğu */
     .chat-input-bar {
       padding: 8px 10px;
       padding-bottom: max(10px, env(safe-area-inset-bottom));
@@ -236,13 +643,16 @@
       transition: transform 0.12s, background 0.2s;
     }
 
-    .icon-btn:active { transform: scale(0.92); background: rgba(255, 77, 136, 0.45); }
+    .icon-btn:active, .icon-btn.active {
+      transform: scale(0.93);
+      background: rgba(255, 77, 136, 0.48);
+    }
 
     #msg-input {
       flex: 1;
       min-width: 0;
       height: 44px;
-      padding: 0 15px;
+      padding: 0 14px;
       border-radius: 22px;
       border: 1px solid rgba(255, 133, 179, 0.32);
       background: rgba(255, 255, 255, 0.1);
@@ -347,7 +757,7 @@
         background: rgba(20, 4, 15, 0.65);
       }
 
-      .msg {
+      .msg-row {
         max-width: 85%;
       }
     }
@@ -356,7 +766,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 20;
+      z-index: 25;
       background: #0a0208;
       flex-direction: column;
       justify-content: space-between;
@@ -442,13 +852,22 @@
     <div id="messages-container"></div>
     <div id="upload-status">Yükleniyor, lütfen bekle...</div>
 
+    <!-- Kamera / Galeri Seçim Menüsü -->
+    <div id="media-menu">
+      <button class="media-option-btn" id="opt-camera">📸 Kamerayla Çek</button>
+      <button class="media-option-btn" id="opt-gallery">🖼️ Galeriden Seç</button>
+    </div>
+
+    <!-- Emoji Kutucuğu -->
+    <div id="emoji-picker"></div>
+
     <!-- Normal Mesaj Yazma Çubuğu -->
     <div class="chat-input-bar" id="normal-input-bar">
       <input type="file" id="media-input" accept="image/*,video/*" hidden />
-      <button class="icon-btn" id="media-btn" title="Galeriden Fotoğraf veya Video Seç">🖼️</button>
-      <button class="icon-btn" id="camera-btn" title="Kamerayla Fotoğraf Çek">📸</button>
-      <button class="icon-btn" id="record-btn" title="Ses Kaydı Başlat">🎤</button>
+      <button class="icon-btn" id="camera-menu-btn" title="Fotoğraf veya Video">📷</button>
+      <button class="icon-btn" id="emoji-btn" title="Emoji Ekle">😊</button>
       <input type="text" id="msg-input" placeholder="Mesaj yaz..." enterkeyhint="send" />
+      <button class="icon-btn" id="record-btn" title="Ses Kaydı Başlat">🎤</button>
       <button class="icon-btn" id="send-btn" title="Gönder">➤</button>
     </div>
 
@@ -465,6 +884,26 @@
     </div>
   </div>
 
+  <!-- Üç Nokta Açılır Menüsü (Tepki + Silme) -->
+  <div id="msg-context-menu">
+    <div class="ctx-reactions-row" id="ctx-reactions-row"></div>
+    <button class="ctx-delete-btn" id="ctx-delete-btn">🗑️ Mesajı Sil</button>
+  </div>
+
+  <!-- Tepki Emojilerini Kişiselleştirme Penceresi -->
+  <div id="custom-reactions-modal">
+    <div class="custom-modal-card">
+      <h3>İfade Emojilerini Kişiselleştir</h3>
+      <p>Mesajlara hızlı bırakmak istediğin 6 emojiyi seç:</p>
+      <div class="selected-slots" id="selected-slots"></div>
+      <div class="emoji-pool" id="emoji-pool"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancel-custom-btn">İptal</button>
+        <button class="modal-btn save" id="save-custom-btn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Anlık Fotoğraf Çekme Ekranı -->
   <div id="camera-modal">
     <video id="camera-preview" autoplay playsinline></video>
@@ -477,11 +916,9 @@
   </div>
 
   <script>
-    // Firebase REST API Adresi (WebSocket engellerinden etkilenmez)
     const DB_URL = "https://dumanlahaberlesme-58b89-default-rtdb.europe-west1.firebasedatabase.app";
     const ROOM_PATH = "arda_yagmur_gizli_oda_749182";
 
-    // Cloudinary Ayarları
     const CLOUD_NAME = "bphswxd9";
     const UPLOAD_PRESET = "sohbet_yukleme";
 
@@ -519,11 +956,10 @@
     const loginError = document.getElementById("login-error");
     const messagesContainer = document.getElementById("messages-container");
     const msgInput = document.getElementById("msg-input");
-    const mediaBtn = document.getElementById("media-btn");
     const mediaInput = document.getElementById("media-input");
     const uploadStatus = document.getElementById("upload-status");
 
-    const renderedKeys = new Set();
+    const messagesCache = new Map();
     let syncTimer = null;
     let firstLoadErrorShown = false;
 
@@ -534,6 +970,7 @@
     }
 
     msgInput.addEventListener("focus", () => {
+      closeAllPopups();
       setTimeout(scrollToBottom, 250);
     });
 
@@ -569,7 +1006,239 @@
       location.reload();
     });
 
-    // Firebase REST API Fonksiyonları
+    // Kişiselleştirilebilir Tepki Emojileri
+    const DEFAULT_REACTIONS = ["❤️", "😂", "🥰", "🥺", "🔥", "👏"];
+    const EMOJI_POOL = [
+      "❤️", "💖", "💕", "💗", "💘", "🫶", "😘",
+      "🥰", "😍", "😊", "😂", "🤣", "🥹", "🥺",
+      "😭", "😱", "😮", "🤔", "🙄", "😴", "🤗",
+      "🔥", "✨", "🌟", "🎉", "👏", "👍", "👎",
+      "🌹", "🌸", "🦋", "🍫", "☕", "🍓", "🧸"
+    ];
+
+    function getReactionEmojis() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("custom_reaction_emojis"));
+        if (Array.isArray(saved) && saved.length === 6) return saved;
+      } catch (e) {}
+      return [...DEFAULT_REACTIONS];
+    }
+
+    let reactionEmojis = getReactionEmojis();
+
+    // Alt Çubuk Emoji Kutucuğu
+    const emojiPicker = document.getElementById("emoji-picker");
+    const emojiBtn = document.getElementById("emoji-btn");
+    const cameraMenuBtn = document.getElementById("camera-menu-btn");
+    const mediaMenu = document.getElementById("media-menu");
+
+    EMOJI_POOL.forEach((em) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "emoji-item";
+      btn.textContent = em;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        msgInput.value += em;
+      });
+      emojiPicker.appendChild(btn);
+    });
+
+    // Üç Nokta Açılır Menü Elemanları
+    const msgContextMenu = document.getElementById("msg-context-menu");
+    const ctxReactionsRow = document.getElementById("ctx-reactions-row");
+    const ctxDeleteBtn = document.getElementById("ctx-delete-btn");
+    let activeMenuKey = null;
+
+    function closeAllPopups() {
+      mediaMenu.style.display = "none";
+      emojiPicker.style.display = "none";
+      msgContextMenu.style.display = "none";
+      cameraMenuBtn.classList.remove("active");
+      emojiBtn.classList.remove("active");
+      activeMenuKey = null;
+    }
+
+    cameraMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = mediaMenu.style.display === "flex";
+      closeAllPopups();
+      if (!isOpen) {
+        mediaMenu.style.display = "flex";
+        cameraMenuBtn.classList.add("active");
+      }
+    });
+
+    emojiBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = emojiPicker.style.display === "grid";
+      closeAllPopups();
+      if (!isOpen) {
+        emojiPicker.style.display = "grid";
+        emojiBtn.classList.add("active");
+      }
+    });
+
+    document.getElementById("opt-gallery").addEventListener("click", () => {
+      closeAllPopups();
+      mediaInput.click();
+    });
+
+    document.getElementById("opt-camera").addEventListener("click", () => {
+      closeAllPopups();
+      startCamera();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !mediaMenu.contains(e.target) &&
+        !emojiPicker.contains(e.target) &&
+        !msgContextMenu.contains(e.target) &&
+        e.target !== cameraMenuBtn &&
+        e.target !== emojiBtn
+      ) {
+        closeAllPopups();
+      }
+    });
+
+    // Üç Nokta Menüsünü Açma
+    function openMessageMenu(key, triggerEl) {
+      const data = messagesCache.get(key);
+      if (!data) return;
+
+      const wasSame = activeMenuKey === key && msgContextMenu.style.display === "flex";
+      closeAllPopups();
+      if (wasSame) return;
+
+      activeMenuKey = key;
+      ctxReactionsRow.innerHTML = "";
+
+      const currentMyReaction = data.reactions ? data.reactions[currentUser] : null;
+
+      reactionEmojis.forEach((em) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ctx-emoji-btn" + (currentMyReaction === em ? " selected" : "");
+        b.textContent = em;
+        b.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleReaction(key, em);
+          closeAllPopups();
+        });
+        ctxReactionsRow.appendChild(b);
+      });
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "ctx-customize-btn";
+      editBtn.textContent = "✏️";
+      editBtn.title = "İfadeleri Kişiselleştir";
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeAllPopups();
+        openCustomizeModal();
+      });
+      ctxReactionsRow.appendChild(editBtn);
+
+      // Silme seçeneği sadece kendi mesajlarımızda görünsün
+      ctxDeleteBtn.style.display = data.sender === currentUser ? "flex" : "none";
+
+      msgContextMenu.style.display = "flex";
+
+      // Konumu ekran dışına taşmayacak şekilde ayarla
+      const rect = triggerEl.getBoundingClientRect();
+      const menuRect = msgContextMenu.getBoundingClientRect();
+      let left = rect.right - menuRect.width;
+      if (left < 10) left = 10;
+      if (left + menuRect.width > window.innerWidth - 10) {
+        left = window.innerWidth - menuRect.width - 10;
+      }
+
+      let top = rect.bottom + 6;
+      if (top + menuRect.height > window.innerHeight - 70) {
+        top = rect.top - menuRect.height - 6;
+      }
+
+      msgContextMenu.style.left = left + "px";
+      msgContextMenu.style.top = Math.max(10, top) + "px";
+    }
+
+    ctxDeleteBtn.addEventListener("click", () => {
+      if (activeMenuKey) {
+        const keyToDelete = activeMenuKey;
+        closeAllPopups();
+        deleteMessage(keyToDelete);
+      }
+    });
+
+    // İfade Emojilerini Kişiselleştirme Modalı
+    const customModal = document.getElementById("custom-reactions-modal");
+    const selectedSlotsEl = document.getElementById("selected-slots");
+    const emojiPoolEl = document.getElementById("emoji-pool");
+    let tempSelected = [];
+
+    function renderCustomizeModal() {
+      selectedSlotsEl.innerHTML = "";
+      tempSelected.forEach((em, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "slot-pill";
+        slot.textContent = em;
+        slot.title = "Kaldırmak için dokun";
+        slot.addEventListener("click", () => {
+          tempSelected.splice(idx, 1);
+          renderCustomizeModal();
+        });
+        selectedSlotsEl.appendChild(slot);
+      });
+
+      for (let i = tempSelected.length; i < 6; i++) {
+        const emptySlot = document.createElement("div");
+        emptySlot.className = "slot-pill";
+        emptySlot.style.opacity = "0.35";
+        emptySlot.textContent = "+";
+        selectedSlotsEl.appendChild(emptySlot);
+      }
+
+      emojiPoolEl.innerHTML = "";
+      EMOJI_POOL.forEach((em) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pool-item" + (tempSelected.includes(em) ? " picked" : "");
+        btn.textContent = em;
+        btn.addEventListener("click", () => {
+          const existingIdx = tempSelected.indexOf(em);
+          if (existingIdx !== -1) {
+            tempSelected.splice(existingIdx, 1);
+          } else if (tempSelected.length < 6) {
+            tempSelected.push(em);
+          }
+          renderCustomizeModal();
+        });
+        emojiPoolEl.appendChild(btn);
+      });
+    }
+
+    function openCustomizeModal() {
+      tempSelected = [...reactionEmojis];
+      renderCustomizeModal();
+      customModal.style.display = "flex";
+    }
+
+    document.getElementById("cancel-custom-btn").addEventListener("click", () => {
+      customModal.style.display = "none";
+    });
+
+    document.getElementById("save-custom-btn").addEventListener("click", () => {
+      if (tempSelected.length !== 6) {
+        alert("Lütfen tam 6 adet emoji seç.");
+        return;
+      }
+      reactionEmojis = [...tempSelected];
+      localStorage.setItem("custom_reaction_emojis", JSON.stringify(reactionEmojis));
+      customModal.style.display = "none";
+    });
+
+    // Firebase İşlemleri
     async function pushMessageToDB(payload) {
       const res = await fetch(`${DB_URL}/${ROOM_PATH}.json`, {
         method: "POST",
@@ -577,10 +1246,74 @@
         body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
       return data.name;
+    }
+
+    async function toggleReaction(key, emoji) {
+      const data = messagesCache.get(key);
+      if (!data) return;
+
+      const currentReactions = { ...(data.reactions || {}) };
+      const newVal = currentReactions[currentUser] === emoji ? null : emoji;
+
+      if (newVal) {
+        currentReactions[currentUser] = newVal;
+      } else {
+        delete currentReactions[currentUser];
+      }
+      data.reactions = currentReactions;
+      updateReactionUI(key, currentReactions);
+
+      try {
+        await fetch(`${DB_URL}/${ROOM_PATH}/${key}/reactions.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [currentUser]: newVal })
+        });
+      } catch (err) {
+        console.error("Tepki kaydedilemedi:", err);
+      }
+    }
+
+    function updateReactionUI(key, reactions) {
+      const row = document.querySelector(`.msg-row[data-key="${key}"]`);
+      if (!row) return;
+
+      let pill = row.querySelector(".reaction-pill");
+      const values = reactions ? Object.values(reactions).filter(Boolean) : [];
+
+      if (values.length === 0) {
+        if (pill) pill.remove();
+        row.classList.remove("has-reaction");
+        return;
+      }
+
+      if (!pill) {
+        pill = document.createElement("div");
+        pill.className = "reaction-pill";
+        pill.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const moreBtn = row.querySelector(".more-btn");
+          if (moreBtn) openMessageMenu(key, moreBtn);
+        });
+        row.appendChild(pill);
+      }
+
+      pill.textContent = values.join(" ");
+      row.classList.add("has-reaction");
+    }
+
+    function updateGrouping() {
+      const rows = Array.from(messagesContainer.querySelectorAll(".msg-row"));
+      rows.forEach((row, i) => {
+        const sender = row.getAttribute("data-sender");
+        const prevSender = i > 0 ? rows[i - 1].getAttribute("data-sender") : null;
+        const nextSender = i < rows.length - 1 ? rows[i + 1].getAttribute("data-sender") : null;
+
+        row.classList.toggle("grouped-prev", sender === prevSender);
+        row.classList.toggle("grouped-next", sender === nextSender);
+      });
     }
 
     async function fetchMessages() {
@@ -597,27 +1330,68 @@
 
         const serverKeys = data ? Object.keys(data) : [];
         const serverKeySet = new Set(serverKeys);
+        let domChanged = false;
 
         // Silinen mesajları ekrandan kaldır
-        for (const existingKey of [...renderedKeys]) {
+        for (const existingKey of [...messagesCache.keys()]) {
           if (!serverKeySet.has(existingKey)) {
-            const el = document.querySelector(`.msg[data-key="${existingKey}"]`);
+            const el = document.querySelector(`.msg-row[data-key="${existingKey}"]`);
             if (el) el.remove();
-            renderedKeys.delete(existingKey);
+            messagesCache.delete(existingKey);
+            domChanged = true;
           }
         }
 
-        // Yeni mesajları ekrana ekle
         for (const key of serverKeys) {
-          if (!renderedKeys.has(key)) {
-            renderedKeys.add(key);
-            renderMessage(key, data[key]);
+          const msgData = data[key];
+          if (!msgData) continue;
+
+          // Karşı tarafın gönderdiği görülmemiş mesajları "görüldü" olarak işaretle
+          if (msgData.sender !== currentUser && !msgData.seen && !document.hidden) {
+            msgData.seen = true;
+            fetch(`${DB_URL}/${ROOM_PATH}/${key}.json`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ seen: true })
+            }).catch(() => {});
           }
+
+          if (!messagesCache.has(key)) {
+            messagesCache.set(key, msgData);
+            renderMessage(key, msgData);
+            domChanged = true;
+          } else {
+            const oldData = messagesCache.get(key);
+            messagesCache.set(key, msgData);
+
+            // Görüldü durumu güncellendiyse tiki güncelle
+            if (msgData.sender === currentUser && msgData.seen && !oldData.seen) {
+              const statusEl = document.querySelector(`.msg-row[data-key="${key}"] .msg-status`);
+              if (statusEl) {
+                statusEl.textContent = "✓✓";
+                statusEl.classList.add("seen");
+              }
+            }
+
+            // Tepkiler değiştiyse güncelle
+            if (JSON.stringify(oldData.reactions || {}) !== JSON.stringify(msgData.reactions || {})) {
+              updateReactionUI(key, msgData.reactions);
+            }
+          }
+        }
+
+        if (domChanged) {
+          updateGrouping();
+          scrollToBottom();
         }
       } catch (err) {
         console.error("Bağlantı kontrol ediliyor:", err);
       }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && currentUser) fetchMessages();
+    });
 
     function openChat() {
       loginScreen.style.display = "none";
@@ -643,9 +1417,10 @@
           const data = await res.json();
           throw new Error(data.error || "Silinemedi");
         }
-        const el = document.querySelector(`.msg[data-key="${key}"]`);
+        const el = document.querySelector(`.msg-row[data-key="${key}"]`);
         if (el) el.remove();
-        renderedKeys.delete(key);
+        messagesCache.delete(key);
+        updateGrouping();
       } catch (err) {
         alert("Mesaj silinemedi: " + err.message);
       }
@@ -655,60 +1430,84 @@
       if (!data) return;
       const isMine = data.sender === currentUser;
 
-      const div = document.createElement("div");
-      div.className = "msg " + (isMine ? "mine" : "theirs");
-      if (key) div.setAttribute("data-key", key);
+      const row = document.createElement("div");
+      row.className = "msg-row " + (isMine ? "mine" : "theirs");
+      row.setAttribute("data-key", key);
+      row.setAttribute("data-sender", data.sender);
 
-      const topRow = document.createElement("div");
-      topRow.className = "msg-top";
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+
+      const topBar = document.createElement("div");
+      topBar.className = "msg-top-bar";
 
       const senderLabel = document.createElement("span");
       senderLabel.className = "msg-sender";
       senderLabel.textContent = data.sender === "arda" ? "Arda" : "Yağmur";
-      topRow.appendChild(senderLabel);
+      topBar.appendChild(senderLabel);
 
-      if (isMine && key) {
-        const delBtn = document.createElement("button");
-        delBtn.className = "delete-msg-btn";
-        delBtn.textContent = "🗑️";
-        delBtn.title = "Mesajı Sil";
-        delBtn.addEventListener("click", () => deleteMessage(key));
-        topRow.appendChild(delBtn);
-      }
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "more-btn";
+      moreBtn.textContent = "⋮";
+      moreBtn.title = "Seçenekler";
+      moreBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openMessageMenu(key, moreBtn);
+      });
+      topBar.appendChild(moreBtn);
 
-      div.appendChild(topRow);
+      bubble.appendChild(topBar);
+
+      const contentDiv = document.createElement("div");
+      contentDiv.className = "msg-content";
 
       if (data.type === "text") {
-        const p = document.createElement("div");
-        p.textContent = data.text;
-        div.appendChild(p);
+        contentDiv.textContent = data.text;
       } else if (data.type === "image") {
         const img = document.createElement("img");
         img.src = data.url;
         img.onload = scrollToBottom;
-        div.appendChild(img);
+        contentDiv.appendChild(img);
       } else if (data.type === "video") {
         const video = document.createElement("video");
         video.src = data.url;
         video.controls = true;
         video.playsInline = true;
-        div.appendChild(video);
+        contentDiv.appendChild(video);
       } else if (data.type === "audio") {
         const audio = document.createElement("audio");
         audio.src = data.url;
         audio.controls = true;
-        div.appendChild(audio);
+        contentDiv.appendChild(audio);
       }
+
+      bubble.appendChild(contentDiv);
+
+      const footer = document.createElement("div");
+      footer.className = "msg-footer";
 
       if (data.time) {
-        const timeDiv = document.createElement("div");
-        timeDiv.className = "msg-time";
-        timeDiv.textContent = new Date(data.time).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-        div.appendChild(timeDiv);
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "msg-time";
+        timeSpan.textContent = new Date(data.time).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        footer.appendChild(timeSpan);
       }
 
-      messagesContainer.appendChild(div);
-      scrollToBottom();
+      if (isMine) {
+        const statusSpan = document.createElement("span");
+        statusSpan.className = "msg-status" + (data.seen ? " seen" : "");
+        statusSpan.textContent = data.seen ? "✓✓" : "✓";
+        footer.appendChild(statusSpan);
+      }
+
+      bubble.appendChild(footer);
+      row.appendChild(bubble);
+      messagesContainer.appendChild(row);
+
+      if (data.reactions) {
+        updateReactionUI(key, data.reactions);
+      }
     }
 
     async function sendText() {
@@ -722,7 +1521,8 @@
           sender: currentUser,
           type: "text",
           text: text,
-          time: Date.now()
+          time: Date.now(),
+          seen: false
         });
         await fetchMessages();
       } catch (err) {
@@ -752,8 +1552,6 @@
     }
 
     // Galeriden Fotoğraf veya Video Seçme
-    mediaBtn.addEventListener("click", () => mediaInput.click());
-
     mediaInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -769,7 +1567,8 @@
           sender: currentUser,
           type: type,
           url: url,
-          time: Date.now()
+          time: Date.now(),
+          seen: false
         });
         await fetchMessages();
       } catch (err) {
@@ -781,7 +1580,6 @@
     });
 
     // Anlık Kamera İle Fotoğraf Çekme
-    const cameraBtn = document.getElementById("camera-btn");
     const cameraModal = document.getElementById("camera-modal");
     const cameraPreview = document.getElementById("camera-preview");
     const cameraCanvas = document.getElementById("camera-canvas");
@@ -816,8 +1614,6 @@
       cameraModal.style.display = "none";
     }
 
-    cameraBtn.addEventListener("click", startCamera);
-
     switchCamBtn.addEventListener("click", () => {
       facingMode = facingMode === "user" ? "environment" : "user";
       startCamera();
@@ -842,7 +1638,8 @@
             sender: currentUser,
             type: "image",
             url: url,
-            time: Date.now()
+            time: Date.now(),
+            seen: false
           });
           await fetchMessages();
         } catch (err) {
@@ -906,6 +1703,7 @@
     }
 
     recordBtn.addEventListener("click", async () => {
+      closeAllPopups();
       try {
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         mediaRecorder = new MediaRecorder(audioStream);
@@ -936,7 +1734,8 @@
               sender: currentUser,
               type: "audio",
               url: url,
-              time: Date.now()
+              time: Date.now(),
+              seen: false
             });
             await fetchMessages();
           } catch (err) {
