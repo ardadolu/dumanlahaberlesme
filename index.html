@@ -79,6 +79,21 @@
       100% { transform: translateY(-110dvh) scale(1.3) rotate(25deg); opacity: 0; }
     }
 
+    /* Ekran Titreme Animasyonu (Canlı Kalp Dalgası Geldiğinde) */
+    @keyframes screenNudge {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-6px, 3px); }
+      30% { transform: translate(6px, -3px); }
+      45% { transform: translate(-5px, -2px); }
+      60% { transform: translate(5px, 2px); }
+      75% { transform: translate(-3px, 1px); }
+      90% { transform: translate(3px, -1px); }
+    }
+
+    .shake-screen {
+      animation: screenNudge 0.65s ease-in-out;
+    }
+
     #love-burst-layer {
       position: fixed;
       inset: 0;
@@ -202,8 +217,8 @@
     }
 
     .chat-header {
-      padding: 10px 10px;
-      padding-top: max(10px, env(safe-area-inset-top));
+      padding: 9px 10px;
+      padding-top: max(9px, env(safe-area-inset-top));
       background: rgba(255, 77, 136, 0.16);
       border-bottom: 1px solid rgba(255, 130, 175, 0.2);
       display: flex;
@@ -219,7 +234,7 @@
       gap: 8px;
       min-width: 0;
       cursor: pointer;
-      padding: 4px 6px 4px 2px;
+      padding: 4px 5px 4px 2px;
       border-radius: 16px;
       transition: background 0.2s;
     }
@@ -229,8 +244,8 @@
     }
 
     .header-avatar {
-      width: 35px;
-      height: 35px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #ff85b3;
@@ -239,7 +254,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #fff;
       flex-shrink: 0;
       overflow: hidden;
@@ -259,7 +274,7 @@
     }
 
     .chat-header h2 {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       color: #ff9ec2;
       white-space: nowrap;
       overflow: hidden;
@@ -267,7 +282,7 @@
     }
 
     .header-sub {
-      font-size: 0.67rem;
+      font-size: 0.66rem;
       color: rgba(255, 220, 235, 0.72);
       white-space: nowrap;
       overflow: hidden;
@@ -277,7 +292,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
@@ -285,13 +300,13 @@
       background: rgba(255, 77, 136, 0.24);
       border: 1px solid rgba(255, 133, 179, 0.35);
       color: #fff;
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.92rem;
+      font-size: 0.86rem;
       cursor: pointer;
       transition: transform 0.12s, background 0.2s;
     }
@@ -307,19 +322,97 @@
       opacity: 0.8;
     }
 
+    #heartbeat-btn {
+      background: rgba(255, 45, 117, 0.32);
+      border-color: rgba(255, 133, 179, 0.5);
+      animation: gentleBeat 2.4s infinite;
+    }
+
+    @keyframes gentleBeat {
+      0%, 100% { transform: scale(1); }
+      14% { transform: scale(1.12); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.08); }
+      56% { transform: scale(1); }
+    }
+
     #fake-block-btn {
-      background: rgba(255, 65, 108, 0.26);
-      border-color: rgba(255, 110, 145, 0.42);
+      background: rgba(255, 65, 108, 0.24);
+      border-color: rgba(255, 110, 145, 0.4);
     }
 
     .logout-btn {
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.2);
       color: #fff;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
+      margin-left: 1px;
+    }
+
+    /* Sabitlenen Mesaj Üst Şeridi */
+    #pinned-banner {
+      display: none;
+      padding: 7px 12px;
+      background: rgba(45, 9, 31, 0.88);
+      border-bottom: 1px solid rgba(255, 130, 175, 0.25);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    #pinned-banner:hover, #pinned-banner:active {
+      background: rgba(65, 13, 45, 0.92);
+    }
+
+    .pinned-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pinned-pin-icon {
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .pinned-banner-info {
+      min-width: 0;
+      flex: 1;
+      border-left: 2.5px solid #ff4d88;
+      padding-left: 8px;
+    }
+
+    #pinned-banner-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff9ec2;
+    }
+
+    #pinned-banner-preview {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #pinned-count-badge {
+      background: rgba(255, 77, 136, 0.3);
+      border: 1px solid rgba(255, 133, 179, 0.4);
+      color: #ffd1e3;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      flex-shrink: 0;
     }
 
     /* Çevrimdışı Durum Şeridi */
@@ -338,7 +431,7 @@
     #notif-menu {
       display: none;
       position: absolute;
-      top: calc(58px + env(safe-area-inset-top));
+      top: calc(56px + env(safe-area-inset-top));
       right: 12px;
       z-index: 35;
       background: rgba(34, 7, 24, 0.97);
@@ -434,7 +527,7 @@
     }
 
     .msg-row.highlight-flash {
-      background: rgba(255, 133, 179, 0.25);
+      background: rgba(255, 133, 179, 0.28);
     }
 
     .msg-row.mine {
@@ -696,6 +789,11 @@
       margin-top: 3px;
     }
 
+    .pin-indicator {
+      font-size: 0.65rem;
+      opacity: 0.85;
+    }
+
     .msg-time {
       font-size: 0.66rem;
       opacity: 0.72;
@@ -911,17 +1009,19 @@
 
     .modal-card {
       width: 100%;
-      max-width: 370px;
+      max-width: 390px;
       background: rgba(36, 7, 25, 0.98);
       border: 1px solid rgba(255, 130, 175, 0.38);
       border-radius: 22px;
       padding: 20px;
       text-align: center;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+      max-height: 86dvh;
+      overflow-y: auto;
     }
 
     .modal-card h3 {
-      font-size: 1.08rem;
+      font-size: 1.1rem;
       color: #ff9ec2;
       margin-bottom: 6px;
     }
@@ -930,6 +1030,147 @@
       font-size: 0.82rem;
       color: #e8b8cb;
       margin-bottom: 14px;
+    }
+
+    /* İlişki Sayacı & Özel Günler Kartı */
+    .love-hero-badge {
+      font-size: 2rem;
+      margin-bottom: 4px;
+    }
+
+    .love-since-label {
+      font-size: 0.82rem;
+      color: #ffc2da;
+      margin-bottom: 14px;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .counter-box {
+      background: rgba(255, 77, 136, 0.16);
+      border: 1px solid rgba(255, 133, 179, 0.3);
+      border-radius: 14px;
+      padding: 10px 4px;
+    }
+
+    .counter-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .counter-unit {
+      font-size: 0.68rem;
+      color: #ff9ec2;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .milestones-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .milestone-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 130, 175, 0.22);
+      border-radius: 14px;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .milestone-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .milestone-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .milestone-date {
+      font-size: 0.72rem;
+      color: rgba(255, 210, 230, 0.75);
+    }
+
+    .milestone-countdown {
+      background: linear-gradient(135deg, #ff4d88, #c91856);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* Sabitlenen Mesajlar Çekmecesi */
+    .pinned-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 52dvh;
+      overflow-y: auto;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .pinned-card-item {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 130, 175, 0.26);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pinned-card-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .pinned-card-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ff9ec2;
+      margin-bottom: 3px;
+    }
+
+    .pinned-card-text {
+      font-size: 0.86rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .unpin-small-btn {
+      background: rgba(255, 60, 60, 0.22);
+      border: 1px solid rgba(255, 100, 100, 0.35);
+      color: #ff9b9b;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .profile-avatar-preview {
@@ -1487,7 +1728,7 @@
 
   <div class="hearts-bg" id="hearts-bg"></div>
 
-  <!-- Sahte Engelleme Butonu Efekt Katmanı -->
+  <!-- Kalp & Gülen Yüz Efekt Katmanı -->
   <div id="love-burst-layer"></div>
   <div id="love-toast">
     <div class="toast-icons">🥰❤️😍💖😊</div>
@@ -1520,12 +1761,26 @@
       </div>
 
       <div class="header-actions">
+        <button class="header-icon-btn" id="love-counter-btn" title="İlişki Sayacı & Özel Günler">❤️</button>
+        <button class="header-icon-btn" id="heartbeat-btn" title="Canlı Kalp Dalgası & Titreşim Gönder">💓</button>
         <button class="header-icon-btn" id="notif-bell-btn" title="Bildirimler ve Susturma">🔔</button>
         <button class="header-icon-btn" id="fake-block-btn" title="Engelle">🚫</button>
         <button class="header-icon-btn" id="voice-call-btn" title="Sesli Arama">📞</button>
         <button class="header-icon-btn" id="video-call-btn" title="Görüntülü Arama">📹</button>
         <button class="logout-btn" id="logout-btn">Çıkış</button>
       </div>
+    </div>
+
+    <!-- Sabitlenen Mesaj Üst Şeridi -->
+    <div id="pinned-banner" title="Sabitlenen mesajları görmek için dokun">
+      <div class="pinned-banner-left">
+        <span class="pinned-pin-icon">📌</span>
+        <div class="pinned-banner-info">
+          <div id="pinned-banner-title">Sabitlenen Mesaj</div>
+          <div id="pinned-banner-preview">Mesaj içeriği...</div>
+        </div>
+      </div>
+      <span id="pinned-count-badge">1 sabit</span>
     </div>
 
     <!-- Çevrimdışı Durum Şeridi -->
@@ -1605,11 +1860,58 @@
     </div>
   </div>
 
-  <!-- Üç Nokta Açılır Menüsü -->
+  <!-- Üç Nokta Açılır Menüsü (Tepki + Yanıtla + Sabitle + Sil) -->
   <div id="msg-context-menu">
     <div class="ctx-reactions-row" id="ctx-reactions-row"></div>
     <button class="ctx-action-btn" id="ctx-reply-btn">↩️ Yanıtla</button>
+    <button class="ctx-action-btn" id="ctx-pin-btn">📌 Sabitle</button>
     <button class="ctx-action-btn delete" id="ctx-delete-btn">🗑️ Mesajı Sil</button>
+  </div>
+
+  <!-- İlişki Sayacı & Özel Günler Modalı -->
+  <div class="modal-overlay" id="love-counter-modal">
+    <div class="modal-card">
+      <div class="love-hero-badge">💑✨</div>
+      <h3>Arda & Yağmur</h3>
+      <div class="love-since-label">29 Nisan 2026'dan beri birlikteyiz ❤️</div>
+
+      <div class="counter-grid">
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-days">0</div>
+          <div class="counter-unit">Gün</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-hours">0</div>
+          <div class="counter-unit">Saat</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-mins">0</div>
+          <div class="counter-unit">Dakika</div>
+        </div>
+        <div class="counter-box">
+          <div class="counter-num" id="cnt-secs">0</div>
+          <div class="counter-unit">Saniye</div>
+        </div>
+      </div>
+
+      <div class="milestones-list" id="milestones-list"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn save" id="close-love-counter-btn">Kapat ❤️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sabitlenen Mesajlar Çekmecesi Modalı -->
+  <div class="modal-overlay" id="pinned-modal">
+    <div class="modal-card">
+      <h3>📌 Sabitlenen Mesajlar</h3>
+      <p>Özel anılarınıza dokunarak sohbetteki yerine gidebilirsiniz</p>
+      <div class="pinned-list-container" id="pinned-list-container"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="close-pinned-modal-btn">Kapat</button>
+      </div>
+    </div>
   </div>
 
   <!-- Profil Düzenleme Penceresi -->
@@ -1695,6 +1997,9 @@
     const UPLOAD_PRESET = "sohbet_yukleme";
     const DEFAULT_PAGE_TITLE = "Arda ❤️ Yağmur | Özel Alan";
 
+    // İlişki Başlangıç Tarihi: 29 Nisan 2026
+    const RELATIONSHIP_START = new Date(2026, 3, 29, 0, 0, 0);
+
     const heartsBg = document.getElementById("hearts-bg");
     const heartSymbols = ["❤️", "💖", "💕", "💗", "💓"];
     for (let i = 0; i < 24; i++) {
@@ -1708,8 +2013,6 @@
       heartsBg.appendChild(span);
     }
 
-    // Sahte Engelleme Butonu
-    const fakeBlockBtn = document.getElementById("fake-block-btn");
     const loveBurstLayer = document.getElementById("love-burst-layer");
     const loveToast = document.getElementById("love-toast");
     const loveToastMsg = document.getElementById("love-toast-msg");
@@ -1720,15 +2023,16 @@
       "😊", "🥰", "😍", "😘", "😄", "😁", "🥹", "🤗"
     ];
 
-    const SWEET_MESSAGES = [
-      "Engelleme başarısız! Bu kalp seni engellemeye izin vermiyor ❤️🥰",
-      "Hata: Sevgi seviyesi çok yüksek, sadece kalpler ve gülücükler çalışıyor! 💖😊",
-      "Burada engelleme tuşu sadece daha fazla sevgi gönderir 😘💕"
-    ];
-
-    fakeBlockBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      closeAllPopups();
+    function triggerLoveShower(messageText, iconsText = "🥰❤️😍💖😊", withShake = false) {
+      if (withShake) {
+        const chatBox = document.getElementById("chat-screen");
+        chatBox.classList.remove("shake-screen");
+        void chatBox.offsetWidth;
+        chatBox.classList.add("shake-screen");
+        if (navigator.vibrate) {
+          navigator.vibrate([120, 70, 180]);
+        }
+      }
 
       for (let i = 0; i < 45; i++) {
         const el = document.createElement("span");
@@ -1744,12 +2048,27 @@
         setTimeout(() => el.remove(), 4200);
       }
 
-      loveToastMsg.textContent = SWEET_MESSAGES[Math.floor(Math.random() * SWEET_MESSAGES.length)];
+      loveToast.querySelector(".toast-icons").textContent = iconsText;
+      loveToastMsg.textContent = messageText;
       loveToast.classList.add("show");
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         loveToast.classList.remove("show");
-      }, 2600);
+      }, 2800);
+    }
+
+    // Sahte Engelleme Butonu
+    const SWEET_MESSAGES = [
+      "Engelleme başarısız! Bu kalp seni engellemeye izin vermiyor ❤️🥰",
+      "Hata: Sevgi seviyesi çok yüksek, sadece kalpler ve gülücükler çalışıyor! 💖😊",
+      "Burada engelleme tuşu sadece daha fazla sevgi gönderir 😘💕"
+    ];
+
+    document.getElementById("fake-block-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAllPopups();
+      const msg = SWEET_MESSAGES[Math.floor(Math.random() * SWEET_MESSAGES.length)];
+      triggerLoveShower(msg, "🥰❤️😍💖😊", false);
     });
 
     function hashPassword(text) {
@@ -1816,6 +2135,300 @@
     }
 
     // =====================================================================
+    // 1) İLİŞKİ SAYACI & ÖZEL GÜNLER HATIRLATICISI
+    // =====================================================================
+    const loveCounterModal = document.getElementById("love-counter-modal");
+    const cntDaysEl = document.getElementById("cnt-days");
+    const cntHoursEl = document.getElementById("cnt-hours");
+    const cntMinsEl = document.getElementById("cnt-mins");
+    const cntSecsEl = document.getElementById("cnt-secs");
+    const milestonesListEl = document.getElementById("milestones-list");
+    let loveCounterInterval = null;
+
+    function getNextOccurrence(monthIndex, dayOfMonth) {
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let target = new Date(now.getFullYear(), monthIndex, dayOfMonth);
+      if (target < todayMidnight) {
+        target = new Date(now.getFullYear() + 1, monthIndex, dayOfMonth);
+      }
+      const diffDays = Math.round((target - todayMidnight) / (1000 * 60 * 60 * 24));
+      return { date: target, daysLeft: diffDays };
+    }
+
+    function updateLoveCounterDisplay() {
+      const now = new Date();
+      const diffMs = Math.max(0, now - RELATIONSHIP_START);
+
+      const totalSecs = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSecs / 86400);
+      const hours = Math.floor((totalSecs % 86400) / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+
+      cntDaysEl.textContent = days;
+      cntHoursEl.textContent = String(hours).padStart(2, "0");
+      cntMinsEl.textContent = String(mins).padStart(2, "0");
+      cntSecsEl.textContent = String(secs).padStart(2, "0");
+
+      const events = [
+        {
+          icon: "🎂",
+          title: `${getUserDisplayName("yagmur")}'un Doğum Günü`,
+          dateText: "20 Mart (2008)",
+          next: getNextOccurrence(2, 20)
+        },
+        {
+          icon: "💍",
+          title: "İlişki Yıl Dönümümüz",
+          dateText: "29 Nisan (2026)",
+          next: getNextOccurrence(3, 29)
+        },
+        {
+          icon: "🎂",
+          title: `${getUserDisplayName("arda")}'nın Doğum Günü`,
+          dateText: "8 Kasım (2006)",
+          next: getNextOccurrence(10, 8)
+        }
+      ].sort((a, b) => a.next.daysLeft - b.next.daysLeft);
+
+      milestonesListEl.innerHTML = "";
+      events.forEach((ev) => {
+        const item = document.createElement("div");
+        item.className = "milestone-item";
+
+        const left = document.createElement("div");
+        left.className = "milestone-left";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "milestone-name";
+        nameEl.textContent = `${ev.icon} ${ev.title}`;
+
+        const dateEl = document.createElement("div");
+        dateEl.className = "milestone-date";
+        dateEl.textContent = ev.dateText;
+
+        left.appendChild(nameEl);
+        left.appendChild(dateEl);
+
+        const badge = document.createElement("div");
+        badge.className = "milestone-countdown";
+        badge.textContent = ev.next.daysLeft === 0 ? "Bugün! 🎉" : `${ev.next.daysLeft} gün kaldı`;
+
+        item.appendChild(left);
+        item.appendChild(badge);
+        milestonesListEl.appendChild(item);
+      });
+    }
+
+    document.getElementById("love-counter-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeAllPopups();
+      updateLoveCounterDisplay();
+      loveCounterModal.style.display = "flex";
+      clearInterval(loveCounterInterval);
+      loveCounterInterval = setInterval(updateLoveCounterDisplay, 1000);
+    });
+
+    document.getElementById("close-love-counter-btn").addEventListener("click", () => {
+      loveCounterModal.style.display = "none";
+      clearInterval(loveCounterInterval);
+      loveCounterInterval = null;
+    });
+
+    // =====================================================================
+    // 2) CANLI KALP DALGASI & EKRAN TİTRETME GÖNDERME
+    // =====================================================================
+    let lastHandledNudgeId = localStorage.getItem("last_handled_nudge_id") || null;
+    let lastNudgeSentAt = 0;
+
+    document.getElementById("heartbeat-btn").addEventListener("click", async (e) => {
+      e.stopPropagation();
+      closeAllPopups();
+
+      const now = Date.now();
+      if (now - lastNudgeSentAt < 2500) return;
+      lastNudgeSentAt = now;
+
+      const peerName = getUserDisplayName(getPeerUser());
+      triggerLoveShower(`${peerName} ekranına kalp dalgası gönderildi! 💓`, "💓💖❤️🥰💓", false);
+
+      try {
+        await fetch(`${DB_URL}/${ROOM_PATH}/_nudge.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: "nudge_" + now,
+            from: currentUser,
+            to: getPeerUser(),
+            createdAt: now
+          })
+        });
+      } catch (err) {
+        console.error("Kalp dalgası gönderilemedi:", err);
+      }
+    });
+
+    function handleIncomingNudge(nudgeData) {
+      if (!nudgeData || !nudgeData.id) return;
+      if (nudgeData.to !== currentUser) return;
+      if (nudgeData.id === lastHandledNudgeId) return;
+      if (nudgeData.createdAt && Date.now() - nudgeData.createdAt > 20000) return;
+
+      lastHandledNudgeId = nudgeData.id;
+      localStorage.setItem("last_handled_nudge_id", nudgeData.id);
+
+      const senderName = getUserDisplayName(nudgeData.from);
+      triggerLoveShower(`${senderName} seni düşünüyor! 💓`, "💓❤️🥰💖💓", true);
+      notifyIncomingEvent(senderName, "💓 Sana canlı kalp dalgası gönderdi!", "chat-nudge", false);
+    }
+
+    // =====================================================================
+    // 3) SABİTLENEN MESAJLAR (📌)
+    // =====================================================================
+    const pinnedBanner = document.getElementById("pinned-banner");
+    const pinnedBannerTitle = document.getElementById("pinned-banner-title");
+    const pinnedBannerPreview = document.getElementById("pinned-banner-preview");
+    const pinnedCountBadge = document.getElementById("pinned-count-badge");
+    const pinnedModal = document.getElementById("pinned-modal");
+    const pinnedListContainer = document.getElementById("pinned-list-container");
+
+    function getPinnedMessagesList() {
+      const list = [];
+      messagesCache.forEach((val, key) => {
+        if (val && val.pinned) {
+          list.push({ key, data: val });
+        }
+      });
+      return list.sort((a, b) => (b.data.pinnedAt || b.data.time || 0) - (a.data.pinnedAt || a.data.time || 0));
+    }
+
+    function updatePinnedUI() {
+      const pinnedList = getPinnedMessagesList();
+      if (pinnedList.length === 0) {
+        pinnedBanner.style.display = "none";
+        return;
+      }
+
+      const latest = pinnedList[0];
+      pinnedBannerTitle.textContent = `📌 ${getUserDisplayName(latest.data.sender)}`;
+      pinnedBannerPreview.textContent = getMessageSummary(latest.data);
+      pinnedCountBadge.textContent = pinnedList.length > 1 ? `${pinnedList.length} sabit` : "Sabit";
+      pinnedBanner.style.display = "flex";
+    }
+
+    async function togglePinMessage(key) {
+      const data = messagesCache.get(key);
+      if (!data) return;
+
+      const nextPinned = !data.pinned;
+      data.pinned = nextPinned;
+      data.pinnedAt = nextPinned ? Date.now() : null;
+
+      updateMessagePinBadge(key, nextPinned);
+      updatePinnedUI();
+
+      try {
+        await fetch(`${DB_URL}/${ROOM_PATH}/${key}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pinned: nextPinned,
+            pinnedAt: data.pinnedAt
+          })
+        });
+      } catch (err) {
+        alert("Sabitleme güncellenemedi: " + err.message);
+      }
+    }
+
+    function updateMessagePinBadge(key, isPinned) {
+      const row = document.querySelector(`.msg-row[data-key="${key}"]`);
+      if (!row) return;
+      const footer = row.querySelector(".msg-footer");
+      if (!footer) return;
+
+      let pinEl = footer.querySelector(".pin-indicator");
+      if (isPinned && !pinEl) {
+        pinEl = document.createElement("span");
+        pinEl.className = "pin-indicator";
+        pinEl.textContent = "📌";
+        footer.insertBefore(pinEl, footer.firstChild);
+      } else if (!isPinned && pinEl) {
+        pinEl.remove();
+      }
+    }
+
+    function scrollToMessageKey(key) {
+      const targetRow = document.querySelector(`.msg-row[data-key="${key}"]`);
+      if (targetRow) {
+        targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetRow.classList.add("highlight-flash");
+        setTimeout(() => targetRow.classList.remove("highlight-flash"), 1300);
+      }
+    }
+
+    function renderPinnedModalList() {
+      const pinnedList = getPinnedMessagesList();
+      pinnedListContainer.innerHTML = "";
+
+      if (pinnedList.length === 0) {
+        pinnedListContainer.innerHTML = "<p style='text-align:center; padding:16px 0;'>Henüz sabitlenmiş bir mesaj yok.</p>";
+        return;
+      }
+
+      pinnedList.forEach(({ key, data }) => {
+        const card = document.createElement("div");
+        card.className = "pinned-card-item";
+
+        const body = document.createElement("div");
+        body.className = "pinned-card-body";
+        body.addEventListener("click", () => {
+          pinnedModal.style.display = "none";
+          scrollToMessageKey(key);
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "pinned-card-meta";
+        const timeStr = data.time
+          ? new Date(data.time).toLocaleDateString("tr-TR", { day: "2-digit", month: "short" })
+          : "";
+        meta.textContent = `${getUserDisplayName(data.sender)} • ${timeStr}`;
+
+        const text = document.createElement("div");
+        text.className = "pinned-card-text";
+        text.textContent = getMessageSummary(data);
+
+        body.appendChild(meta);
+        body.appendChild(text);
+
+        const unpinBtn = document.createElement("button");
+        unpinBtn.type = "button";
+        unpinBtn.className = "unpin-small-btn";
+        unpinBtn.textContent = "Kaldır";
+        unpinBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await togglePinMessage(key);
+          renderPinnedModalList();
+        });
+
+        card.appendChild(body);
+        card.appendChild(unpinBtn);
+        pinnedListContainer.appendChild(card);
+      });
+    }
+
+    pinnedBanner.addEventListener("click", () => {
+      closeAllPopups();
+      renderPinnedModalList();
+      pinnedModal.style.display = "flex";
+    });
+
+    document.getElementById("close-pinned-modal-btn").addEventListener("click", () => {
+      pinnedModal.style.display = "none";
+    });
+
+    // =====================================================================
     // INSTAGRAM TARZI CANLI "YAZIYOR..." & "SES KAYDEDİYOR..." DURUMU
     // =====================================================================
     const typingIndicatorRow = document.getElementById("typing-indicator-row");
@@ -1823,7 +2436,7 @@
     const recordingWaveAnim = document.getElementById("recording-wave-anim");
     const typingStatusLabel = document.getElementById("typing-status-label");
 
-    let myCurrentActivity = "idle"; // "idle" | "typing" | "recording"
+    let myCurrentActivity = "idle";
     let lastActivitySentAt = 0;
     let typingStopTimer = null;
 
@@ -1851,7 +2464,6 @@
       const peer = getPeerUser();
       const peerAct = activityMap && activityMap[peer];
 
-      // 6 saniyeden eski bir aktivite sinyali kaldıysa yok say
       if (!peerAct || !peerAct.state || peerAct.state === "idle" || (Date.now() - peerAct.updatedAt > 6000)) {
         if (typingIndicatorRow.style.display !== "none") {
           typingIndicatorRow.style.display = "none";
@@ -1872,7 +2484,6 @@
         typingStatusLabel.textContent = "yazıyor...";
       }
 
-      // Baloncuğu her zaman sohbetin en altında tut
       messagesContainer.appendChild(typingIndicatorRow);
       typingIndicatorRow.style.display = "flex";
       if (wasHidden) scrollToBottom();
@@ -1933,7 +2544,7 @@
       if (state.muted) {
         subEl.textContent = `🔕 ${state.label}`;
       } else {
-        subEl.textContent = `${getUserDisplayName(currentUser)} • Profili düzenle 👤`;
+        subEl.textContent = `${getUserDisplayName(currentUser)} • Profil 👤`;
       }
 
       if ("Notification" in window) {
@@ -2036,7 +2647,7 @@
     function notifyIncomingEvent(title, bodyText, tag = "chat-msg", requireInteraction = false) {
       if (isPeerMuted()) return;
 
-      if (tag === "chat-msg") {
+      if (tag === "chat-msg" || tag === "chat-nudge") {
         playNotificationChime();
       }
 
@@ -2060,7 +2671,7 @@
     }
 
     // =====================================================================
-    // WHATSAPP TARZI ÇEVRİMDIŞI MESAJ KUYRUĞU (OFFLINE OUTBOX)
+    // WHATSAPP TARZI ÇEVRİMDIŞI MESAJ KUYRUĞU
     // =====================================================================
     const offlineBanner = document.getElementById("offline-banner");
     let isFlushingOutbox = false;
@@ -2112,7 +2723,6 @@
       list.push(item);
       saveOutbox(list);
 
-      // Ekranda anında "gönderilmeyi bekliyor (🕒)" olarak göster
       renderMessage(item.tempId, { ...item.payload, isPending: true });
       updateGrouping();
       scrollToBottom();
@@ -2132,7 +2742,6 @@
           const item = currentList[0];
           const payloadToSend = { ...item.payload };
 
-          // Medya / Ses dosyası çevrimdışıyken kaydedildiyse önce Cloudinary'ye yükle
           if (item.pendingDataUrl && !payloadToSend.url) {
             const blobRes = await fetch(item.pendingDataUrl);
             const blob = await blobRes.blob();
@@ -2150,7 +2759,6 @@
             throw new Error(`HTTP ${res.status}`);
           }
 
-          // Başarıyla gönderildi: kuyruktan çıkar ve geçici satırı temizle
           const updated = loadOutbox();
           updated.shift();
           saveOutbox(updated);
@@ -2201,7 +2809,6 @@
       setTimeout(scrollToBottom, 250);
     });
 
-    // Yazarken canlı "yazıyor..." durumunu karşı tarafa bildir
     msgInput.addEventListener("input", () => {
       const hasText = msgInput.value.trim().length > 0;
       clearTimeout(typingStopTimer);
@@ -2410,6 +3017,7 @@
     const msgContextMenu = document.getElementById("msg-context-menu");
     const ctxReactionsRow = document.getElementById("ctx-reactions-row");
     const ctxReplyBtn = document.getElementById("ctx-reply-btn");
+    const ctxPinBtn = document.getElementById("ctx-pin-btn");
     const ctxDeleteBtn = document.getElementById("ctx-delete-btn");
     let activeMenuKey = null;
 
@@ -2506,6 +3114,7 @@
       });
       ctxReactionsRow.appendChild(editBtn);
 
+      ctxPinBtn.textContent = data.pinned ? "📌 Sabitlemeyi Kaldır" : "📌 Sabitle";
       ctxDeleteBtn.style.display = data.sender === currentUser ? "flex" : "none";
 
       msgContextMenu.style.display = "flex";
@@ -2532,6 +3141,14 @@
         const keyToReply = activeMenuKey;
         closeAllPopups();
         setReplyTarget(keyToReply);
+      }
+    });
+
+    ctxPinBtn.addEventListener("click", () => {
+      if (activeMenuKey) {
+        const keyToPin = activeMenuKey;
+        closeAllPopups();
+        togglePinMessage(keyToPin);
       }
     });
 
@@ -2707,13 +3324,12 @@
         updateNetworkBanner(false);
         updateMuteUI();
 
-        // Kuyrukta bekleyen çevrimdışı mesaj varsa hemen göndermeyi dene
         if (loadOutbox().length > 0) {
           flushOfflineOutbox();
         }
 
-        // Karşı tarafın yazıyor / ses kaydediyor durumunu güncelle
         updatePeerActivityUI(data ? data._activity : null);
+        handleIncomingNudge(data ? data._nudge : null);
 
         if (data && data._profiles) {
           let profileChanged = false;
@@ -2740,6 +3356,7 @@
         const serverKeys = data ? Object.keys(data).filter((k) => !k.startsWith("_")) : [];
         const serverKeySet = new Set(serverKeys);
         let domChanged = false;
+        let pinStateChanged = false;
 
         for (const existingKey of [...messagesCache.keys()]) {
           if (!serverKeySet.has(existingKey)) {
@@ -2747,6 +3364,7 @@
             if (el) el.remove();
             messagesCache.delete(existingKey);
             domChanged = true;
+            pinStateChanged = true;
           }
         }
 
@@ -2767,6 +3385,7 @@
             messagesCache.set(key, msgData);
             renderMessage(key, msgData);
             domChanged = true;
+            if (msgData.pinned) pinStateChanged = true;
 
             if (initialLoadDone && msgData.sender !== currentUser) {
               const senderName = getUserDisplayName(msgData.sender);
@@ -2785,10 +3404,19 @@
               }
             }
 
+            if (Boolean(msgData.pinned) !== Boolean(oldData.pinned)) {
+              updateMessagePinBadge(key, Boolean(msgData.pinned));
+              pinStateChanged = true;
+            }
+
             if (JSON.stringify(oldData.reactions || {}) !== JSON.stringify(msgData.reactions || {})) {
               updateReactionUI(key, msgData.reactions);
             }
           }
+        }
+
+        if (pinStateChanged) {
+          updatePinnedUI();
         }
 
         initialLoadDone = true;
@@ -2831,7 +3459,6 @@
     if (currentUser) openChat();
 
     async function deleteMessage(key) {
-      // Henüz gönderilmemiş çevrimdışı kuyruktaki bir mesaj silinirse kuyruktan da sil
       if (key.startsWith("pending_")) {
         const list = loadOutbox().filter((item) => item.tempId !== key);
         saveOutbox(list);
@@ -2854,6 +3481,7 @@
         if (el) el.remove();
         messagesCache.delete(key);
         updateGrouping();
+        updatePinnedUI();
       } catch (err) {
         alert("Mesaj silinemedi: " + err.message);
       }
@@ -2919,12 +3547,7 @@
 
         quoteBox.addEventListener("click", () => {
           if (!data.replyTo.key) return;
-          const targetRow = document.querySelector(`.msg-row[data-key="${data.replyTo.key}"]`);
-          if (targetRow) {
-            targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
-            targetRow.classList.add("highlight-flash");
-            setTimeout(() => targetRow.classList.remove("highlight-flash"), 1200);
-          }
+          scrollToMessageKey(data.replyTo.key);
         });
 
         bubble.appendChild(quoteBox);
@@ -2958,6 +3581,13 @@
       const footer = document.createElement("div");
       footer.className = "msg-footer";
 
+      if (data.pinned) {
+        const pinSpan = document.createElement("span");
+        pinSpan.className = "pin-indicator";
+        pinSpan.textContent = "📌";
+        footer.appendChild(pinSpan);
+      }
+
       if (data.time) {
         const timeSpan = document.createElement("span");
         timeSpan.className = "msg-time";
@@ -2982,7 +3612,6 @@
       col.appendChild(bubble);
       row.appendChild(col);
 
-      // Yeni mesajı yazıyor baloncuğunun hemen üstüne ekle
       messagesContainer.insertBefore(row, typingIndicatorRow);
 
       if (data.reactions) {
@@ -3013,7 +3642,6 @@
         clearReplyTarget();
       }
 
-      // İnternet yoksa doğrudan çevrimdışı kuyruğa al (hata uyarısı verme)
       if (!navigator.onLine) {
         updateNetworkBanner(true);
         await enqueueOfflineMessage({
@@ -3027,7 +3655,6 @@
         await pushMessageToDB(payload);
         await fetchMessages();
       } catch (err) {
-        // Ağ anlık koptuysa hata göstermek yerine arayüze alıp kuyruğa ekle
         updateNetworkBanner(true);
         await enqueueOfflineMessage({
           tempId: "pending_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
@@ -3208,7 +3835,7 @@
       }, "image/jpeg", 0.9);
     });
 
-    // Ses Kaydı (Canlı "ses kaydediyor..." baloncuğu + çevrimdışı destek)
+    // Ses Kaydı
     const normalInputBar = document.getElementById("normal-input-bar");
     const recordingBar = document.getElementById("recording-bar");
     const recordBtn = document.getElementById("record-btn");
@@ -3237,7 +3864,6 @@
       timerInterval = setInterval(() => {
         recordedSeconds++;
         recTimerEl.textContent = formatDuration(recordedSeconds);
-        // Kayıt devam ettiği sürece karşı tarafa canlı sinyal gönder
         sendActivityState("recording");
       }, 1000);
     }
