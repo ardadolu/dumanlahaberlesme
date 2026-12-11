@@ -79,7 +79,6 @@
       100% { transform: translateY(-110dvh) scale(1.3) rotate(25deg); opacity: 0; }
     }
 
-    /* Sahte Engelleme Butonu Efekt Katmanı */
     #love-burst-layer {
       position: fixed;
       inset: 0;
@@ -152,7 +151,6 @@
       border-radius: 24px;
     }
 
-    /* Giriş Ekranı */
     #login-screen {
       width: 90%;
       max-width: 380px;
@@ -193,7 +191,6 @@
 
     #login-error { color: #ff7b7b; font-size: 0.85rem; margin-top: 12px; min-height: 20px; }
 
-    /* Sohbet Ekranı */
     #chat-screen {
       display: none;
       width: 95%;
@@ -325,7 +322,19 @@
       font-size: 0.74rem;
     }
 
-    /* Bildirim & Susturma Açılır Menüsü */
+    /* Çevrimdışı Durum Şeridi */
+    #offline-banner {
+      display: none;
+      background: rgba(255, 170, 0, 0.2);
+      border-bottom: 1px solid rgba(255, 190, 60, 0.35);
+      color: #ffe082;
+      font-size: 0.76rem;
+      text-align: center;
+      padding: 5px 10px;
+      flex-shrink: 0;
+    }
+
+    /* Bildirim & Susturma Menüsü */
     #notif-menu {
       display: none;
       position: absolute;
@@ -521,6 +530,87 @@
     .msg-row.theirs.grouped-prev .msg-bubble { border-top-left-radius: 5px; }
     .msg-row.theirs.grouped-next .msg-bubble { border-bottom-left-radius: 5px; }
 
+    /* Instagram Tarzı Yazıyor / Ses Kaydediyor Baloncuğu */
+    #typing-indicator-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 82%;
+      margin-top: 10px;
+      align-self: flex-start;
+      animation: fadeInIndicator 0.2s ease;
+    }
+
+    @keyframes fadeInIndicator {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .typing-bubble {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 130, 175, 0.28);
+      border-radius: 18px;
+      border-bottom-left-radius: 5px;
+      padding: 10px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 14px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff9ec2;
+      animation: igBounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes igBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .recording-wave {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      height: 14px;
+    }
+
+    .recording-wave span {
+      width: 3px;
+      height: 6px;
+      border-radius: 3px;
+      background: #ff4d88;
+      animation: wavePulse 0.9s infinite ease-in-out;
+    }
+
+    .recording-wave span:nth-child(2) { animation-delay: 0.15s; height: 12px; }
+    .recording-wave span:nth-child(3) { animation-delay: 0.3s; height: 9px; }
+    .recording-wave span:nth-child(4) { animation-delay: 0.45s; height: 13px; }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.5); }
+      50% { transform: scaleY(1.2); }
+    }
+
+    #typing-status-label {
+      font-size: 0.8rem;
+      color: #ffc2da;
+      font-weight: 500;
+    }
+
     .msg-top-bar {
       display: flex;
       align-items: center;
@@ -559,7 +649,6 @@
       background: rgba(0, 0, 0, 0.22);
     }
 
-    /* Yanıtlanan Mesaj (Alıntı) Kutusu */
     .quoted-reply-box {
       background: rgba(0, 0, 0, 0.24);
       border-left: 3px solid #ffd1e3;
@@ -618,6 +707,12 @@
       letter-spacing: -1.5px;
       color: rgba(255, 255, 255, 0.65);
       line-height: 1;
+    }
+
+    .msg-status.pending {
+      letter-spacing: 0;
+      font-size: 0.7rem;
+      color: #ffe082;
     }
 
     .msg-status.seen {
@@ -752,7 +847,7 @@
       background: rgba(255, 60, 60, 0.18);
     }
 
-    /* Alt Çubuk Üstü Yanıt Önizleme Şeridi */
+    /* Yanıt Önizleme Şeridi */
     #reply-preview-bar {
       display: none;
       padding: 8px 12px;
@@ -1433,6 +1528,9 @@
       </div>
     </div>
 
+    <!-- Çevrimdışı Durum Şeridi -->
+    <div id="offline-banner">📡 İnternet bağlantısı yok — mesajlar sıraya alınıyor, bağlanınca gönderilecek</div>
+
     <!-- Bildirim & Süreli Susturma Menüsü -->
     <div id="notif-menu">
       <div class="notif-menu-header">
@@ -1448,7 +1546,22 @@
       <button type="button" class="notif-opt-btn unmute" id="unmute-notif-btn" style="display: none;">🔊 Bildirimleri Aç</button>
     </div>
 
-    <div id="messages-container"></div>
+    <div id="messages-container">
+      <!-- Instagram Tarzı Yazıyor / Ses Kaydediyor Baloncuğu -->
+      <div id="typing-indicator-row">
+        <div class="msg-avatar" id="typing-avatar">❤️</div>
+        <div class="typing-bubble">
+          <div class="typing-dots" id="typing-dots-anim">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="recording-wave" id="recording-wave-anim">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <span id="typing-status-label">yazıyor...</span>
+        </div>
+      </div>
+    </div>
+
     <div id="upload-status">Yükleniyor, lütfen bekle...</div>
 
     <!-- Kamera / Galeri Seçim Menüsü -->
@@ -1492,7 +1605,7 @@
     </div>
   </div>
 
-  <!-- Üç Nokta Açılır Menüsü (Tepki + Yanıtla + Sil) -->
+  <!-- Üç Nokta Açılır Menüsü -->
   <div id="msg-context-menu">
     <div class="ctx-reactions-row" id="ctx-reactions-row"></div>
     <button class="ctx-action-btn" id="ctx-reply-btn">↩️ Yanıtla</button>
@@ -1550,13 +1663,11 @@
       </div>
     </div>
 
-    <!-- Gelen Arama Butonları -->
     <div class="call-controls-bar" id="incoming-call-controls" style="display: none;">
       <button class="call-ctrl-btn hangup" id="reject-call-btn" title="Reddet">📵</button>
       <button class="call-ctrl-btn accept" id="accept-call-btn" title="Cevapla">📞</button>
     </div>
 
-    <!-- Aktif / Giden Arama Butonları -->
     <div class="call-controls-bar" id="active-call-controls" style="display: none;">
       <button class="call-ctrl-btn" id="toggle-mic-btn" title="Mikrofonu Kapat/Aç">🎤</button>
       <button class="call-ctrl-btn" id="toggle-cam-btn" title="Kamerayı Kapat/Aç">📷</button>
@@ -1584,7 +1695,6 @@
     const UPLOAD_PRESET = "sohbet_yukleme";
     const DEFAULT_PAGE_TITLE = "Arda ❤️ Yağmur | Özel Alan";
 
-    // Arka plan kalpleri
     const heartsBg = document.getElementById("hearts-bg");
     const heartSymbols = ["❤️", "💖", "💕", "💗", "💓"];
     for (let i = 0; i < 24; i++) {
@@ -1694,6 +1804,7 @@
       document.getElementById("welcome-title").textContent = getUserDisplayName(peer);
       updateMuteUI();
       renderAvatarContent(document.getElementById("header-peer-avatar"), peer);
+      renderAvatarContent(document.getElementById("typing-avatar"), peer);
 
       document.querySelectorAll(".msg-row").forEach((row) => {
         const sender = row.getAttribute("data-sender");
@@ -1702,6 +1813,69 @@
         const avatarEl = row.querySelector(".msg-avatar");
         if (avatarEl) renderAvatarContent(avatarEl, sender);
       });
+    }
+
+    // =====================================================================
+    // INSTAGRAM TARZI CANLI "YAZIYOR..." & "SES KAYDEDİYOR..." DURUMU
+    // =====================================================================
+    const typingIndicatorRow = document.getElementById("typing-indicator-row");
+    const typingDotsAnim = document.getElementById("typing-dots-anim");
+    const recordingWaveAnim = document.getElementById("recording-wave-anim");
+    const typingStatusLabel = document.getElementById("typing-status-label");
+
+    let myCurrentActivity = "idle"; // "idle" | "typing" | "recording"
+    let lastActivitySentAt = 0;
+    let typingStopTimer = null;
+
+    function sendActivityState(state, force = false) {
+      if (!currentUser) return;
+      const now = Date.now();
+      if (!force && state === myCurrentActivity && now - lastActivitySentAt < 1800) {
+        return;
+      }
+      myCurrentActivity = state;
+      lastActivitySentAt = now;
+
+      fetch(`${DB_URL}/${ROOM_PATH}/_activity/${currentUser}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: state,
+          updatedAt: now
+        })
+      }).catch(() => {});
+    }
+
+    function updatePeerActivityUI(activityMap) {
+      if (!currentUser) return;
+      const peer = getPeerUser();
+      const peerAct = activityMap && activityMap[peer];
+
+      // 6 saniyeden eski bir aktivite sinyali kaldıysa yok say
+      if (!peerAct || !peerAct.state || peerAct.state === "idle" || (Date.now() - peerAct.updatedAt > 6000)) {
+        if (typingIndicatorRow.style.display !== "none") {
+          typingIndicatorRow.style.display = "none";
+        }
+        return;
+      }
+
+      const wasHidden = typingIndicatorRow.style.display === "none";
+      renderAvatarContent(document.getElementById("typing-avatar"), peer);
+
+      if (peerAct.state === "recording") {
+        typingDotsAnim.style.display = "none";
+        recordingWaveAnim.style.display = "inline-flex";
+        typingStatusLabel.textContent = "🎙️ ses kaydediyor...";
+      } else {
+        recordingWaveAnim.style.display = "none";
+        typingDotsAnim.style.display = "inline-flex";
+        typingStatusLabel.textContent = "yazıyor...";
+      }
+
+      // Baloncuğu her zaman sohbetin en altında tut
+      messagesContainer.appendChild(typingIndicatorRow);
+      typingIndicatorRow.style.display = "flex";
+      if (wasHidden) scrollToBottom();
     }
 
     // =====================================================================
@@ -1736,7 +1910,6 @@
           label: `${isTomorrow ? "Yarın " : ""}${timeStr}'e kadar susturuldu`
         };
       }
-      // Süre dolmuşsa otomatik temizle
       localStorage.removeItem(getMuteStorageKey());
       return { muted: false, label: "Bildirimler aktif" };
     }
@@ -1764,11 +1937,7 @@
       }
 
       if ("Notification" in window) {
-        if (Notification.permission === "granted") {
-          enableBrowserNotifBtn.style.display = "none";
-        } else {
-          enableBrowserNotifBtn.style.display = "flex";
-        }
+        enableBrowserNotifBtn.style.display = Notification.permission === "granted" ? "none" : "flex";
       } else {
         enableBrowserNotifBtn.style.display = "none";
       }
@@ -1829,15 +1998,14 @@
 
     unmuteNotifBtn.addEventListener("click", clearPeerMute);
 
-    // Uygulama içi yumuşak bildirim sesi
     function playNotificationChime() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.11); // A5
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.11);
         gain.gain.setValueAtTime(0.09, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
         osc.connect(gain);
@@ -1891,6 +2059,124 @@
       }
     }
 
+    // =====================================================================
+    // WHATSAPP TARZI ÇEVRİMDIŞI MESAJ KUYRUĞU (OFFLINE OUTBOX)
+    // =====================================================================
+    const offlineBanner = document.getElementById("offline-banner");
+    let isFlushingOutbox = false;
+
+    function getOutboxKey() {
+      return `offline_outbox_${currentUser}`;
+    }
+
+    function loadOutbox() {
+      if (!currentUser) return [];
+      try {
+        const list = JSON.parse(localStorage.getItem(getOutboxKey()));
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOutbox(list) {
+      if (!currentUser) return;
+      localStorage.setItem(getOutboxKey(), JSON.stringify(list));
+    }
+
+    function updateNetworkBanner(forceOffline = false) {
+      const offline = forceOffline || !navigator.onLine;
+      offlineBanner.style.display = offline ? "block" : "none";
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkBanner(false);
+      flushOfflineOutbox();
+    });
+
+    window.addEventListener("offline", () => {
+      updateNetworkBanner(true);
+    });
+
+    function blobToDataURL(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function enqueueOfflineMessage(item) {
+      const list = loadOutbox();
+      list.push(item);
+      saveOutbox(list);
+
+      // Ekranda anında "gönderilmeyi bekliyor (🕒)" olarak göster
+      renderMessage(item.tempId, { ...item.payload, isPending: true });
+      updateGrouping();
+      scrollToBottom();
+    }
+
+    async function flushOfflineOutbox() {
+      if (!currentUser || isFlushingOutbox || !navigator.onLine) return;
+      const list = loadOutbox();
+      if (list.length === 0) return;
+
+      isFlushingOutbox = true;
+      try {
+        while (true) {
+          const currentList = loadOutbox();
+          if (currentList.length === 0 || !navigator.onLine) break;
+
+          const item = currentList[0];
+          const payloadToSend = { ...item.payload };
+
+          // Medya / Ses dosyası çevrimdışıyken kaydedildiyse önce Cloudinary'ye yükle
+          if (item.pendingDataUrl && !payloadToSend.url) {
+            const blobRes = await fetch(item.pendingDataUrl);
+            const blob = await blobRes.blob();
+            const url = await uploadToCloudinary(blob, item.fileName || `media_${Date.now()}`, item.resourceType || "auto");
+            payloadToSend.url = url;
+          }
+
+          const res = await fetch(`${DB_URL}/${ROOM_PATH}.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payloadToSend)
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          // Başarıyla gönderildi: kuyruktan çıkar ve geçici satırı temizle
+          const updated = loadOutbox();
+          updated.shift();
+          saveOutbox(updated);
+
+          const pendingEl = document.querySelector(`.msg-row[data-key="${item.tempId}"]`);
+          if (pendingEl) pendingEl.remove();
+        }
+
+        updateNetworkBanner(false);
+        await fetchMessages();
+      } catch (err) {
+        updateNetworkBanner(true);
+      } finally {
+        isFlushingOutbox = false;
+      }
+    }
+
+    function renderSavedOutboxItems() {
+      const list = loadOutbox();
+      for (const item of list) {
+        if (!document.querySelector(`.msg-row[data-key="${item.tempId}"]`)) {
+          renderMessage(item.tempId, { ...item.payload, isPending: true });
+        }
+      }
+    }
+
     const loginScreen = document.getElementById("login-screen");
     const chatScreen = document.getElementById("chat-screen");
     const loginError = document.getElementById("login-error");
@@ -1913,6 +2199,28 @@
     msgInput.addEventListener("focus", () => {
       closeAllPopups();
       setTimeout(scrollToBottom, 250);
+    });
+
+    // Yazarken canlı "yazıyor..." durumunu karşı tarafa bildir
+    msgInput.addEventListener("input", () => {
+      const hasText = msgInput.value.trim().length > 0;
+      clearTimeout(typingStopTimer);
+
+      if (hasText) {
+        sendActivityState("typing");
+        typingStopTimer = setTimeout(() => {
+          sendActivityState("idle", true);
+        }, 3000);
+      } else {
+        sendActivityState("idle", true);
+      }
+    });
+
+    msgInput.addEventListener("blur", () => {
+      clearTimeout(typingStopTimer);
+      if (myCurrentActivity === "typing") {
+        sendActivityState("idle", true);
+      }
     });
 
     if (window.visualViewport) {
@@ -1943,6 +2251,7 @@
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
+      sendActivityState("idle", true);
       localStorage.removeItem("chat_user");
       location.reload();
     });
@@ -2093,6 +2402,7 @@
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         msgInput.value += em;
+        msgInput.dispatchEvent(new Event("input"));
       });
       emojiPicker.appendChild(btn);
     });
@@ -2394,8 +2704,16 @@
           return;
         }
 
-        // Süreli susturma süresi dolduysa arayüzü otomatik güncelle
+        updateNetworkBanner(false);
         updateMuteUI();
+
+        // Kuyrukta bekleyen çevrimdışı mesaj varsa hemen göndermeyi dene
+        if (loadOutbox().length > 0) {
+          flushOfflineOutbox();
+        }
+
+        // Karşı tarafın yazıyor / ses kaydediyor durumunu güncelle
+        updatePeerActivityUI(data ? data._activity : null);
 
         if (data && data._profiles) {
           let profileChanged = false;
@@ -2450,7 +2768,6 @@
             renderMessage(key, msgData);
             domChanged = true;
 
-            // İlk yükleme bittikten sonra karşı taraftan yeni gelen her mesaj/medya/ses için bildirim gönder
             if (initialLoadDone && msgData.sender !== currentUser) {
               const senderName = getUserDisplayName(msgData.sender);
               const summary = getMessageSummary(msgData);
@@ -2481,7 +2798,9 @@
           scrollToBottom();
         }
       } catch (err) {
-        console.error("Bağlantı kontrol ediliyor:", err);
+        if (!navigator.onLine) {
+          updateNetworkBanner(true);
+        }
       }
     }
 
@@ -2498,8 +2817,12 @@
       loginScreen.style.display = "none";
       chatScreen.style.display = "flex";
       refreshAllAvatarsAndNames();
+      updateNetworkBanner(false);
+      renderSavedOutboxItems();
+      updateGrouping();
 
       fetchMessages();
+      flushOfflineOutbox();
       if (!syncTimer) {
         syncTimer = setInterval(fetchMessages, 1500);
       }
@@ -2508,6 +2831,16 @@
     if (currentUser) openChat();
 
     async function deleteMessage(key) {
+      // Henüz gönderilmemiş çevrimdışı kuyruktaki bir mesaj silinirse kuyruktan da sil
+      if (key.startsWith("pending_")) {
+        const list = loadOutbox().filter((item) => item.tempId !== key);
+        saveOutbox(list);
+        const el = document.querySelector(`.msg-row[data-key="${key}"]`);
+        if (el) el.remove();
+        updateGrouping();
+        return;
+      }
+
       if (!confirm("Bu mesajı silmek istiyor musun?")) return;
       try {
         const res = await fetch(`${DB_URL}/${ROOM_PATH}/${key}.json`, {
@@ -2554,16 +2887,18 @@
       senderLabel.textContent = getUserDisplayName(data.sender);
       topBar.appendChild(senderLabel);
 
-      const moreBtn = document.createElement("button");
-      moreBtn.type = "button";
-      moreBtn.className = "more-btn";
-      moreBtn.textContent = "⋮";
-      moreBtn.title = "Seçenekler";
-      moreBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openMessageMenu(key, moreBtn);
-      });
-      topBar.appendChild(moreBtn);
+      if (!data.isPending) {
+        const moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "more-btn";
+        moreBtn.textContent = "⋮";
+        moreBtn.title = "Seçenekler";
+        moreBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openMessageMenu(key, moreBtn);
+        });
+        topBar.appendChild(moreBtn);
+      }
 
       bubble.appendChild(topBar);
 
@@ -2632,15 +2967,23 @@
 
       if (isMine) {
         const statusSpan = document.createElement("span");
-        statusSpan.className = "msg-status" + (data.seen ? " seen" : "");
-        statusSpan.textContent = data.seen ? "✓✓" : "✓";
+        if (data.isPending) {
+          statusSpan.className = "msg-status pending";
+          statusSpan.textContent = "🕒";
+          statusSpan.title = "İnternet bekleniyor";
+        } else {
+          statusSpan.className = "msg-status" + (data.seen ? " seen" : "");
+          statusSpan.textContent = data.seen ? "✓✓" : "✓";
+        }
         footer.appendChild(statusSpan);
       }
 
       bubble.appendChild(footer);
       col.appendChild(bubble);
       row.appendChild(col);
-      messagesContainer.appendChild(row);
+
+      // Yeni mesajı yazıyor baloncuğunun hemen üstüne ekle
+      messagesContainer.insertBefore(row, typingIndicatorRow);
 
       if (data.reactions) {
         updateReactionUI(key, data.reactions);
@@ -2650,20 +2993,46 @@
     async function sendText() {
       const text = msgInput.value.trim();
       if (!text) return;
+
+      clearTimeout(typingStopTimer);
+      sendActivityState("idle", true);
+
       msgInput.value = "";
       msgInput.focus();
 
-      try {
-        await pushMessageToDB({
-          sender: currentUser,
-          type: "text",
-          text: text,
-          time: Date.now(),
-          seen: false
+      const payload = {
+        sender: currentUser,
+        type: "text",
+        text: text,
+        time: Date.now(),
+        seen: false
+      };
+
+      if (activeReplyData) {
+        payload.replyTo = { ...activeReplyData };
+        clearReplyTarget();
+      }
+
+      // İnternet yoksa doğrudan çevrimdışı kuyruğa al (hata uyarısı verme)
+      if (!navigator.onLine) {
+        updateNetworkBanner(true);
+        await enqueueOfflineMessage({
+          tempId: "pending_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          payload: payload
         });
+        return;
+      }
+
+      try {
+        await pushMessageToDB(payload);
         await fetchMessages();
       } catch (err) {
-        alert("Mesaj gönderilemedi: " + err.message);
+        // Ağ anlık koptuysa hata göstermek yerine arayüze alıp kuyruğa ekle
+        updateNetworkBanner(true);
+        await enqueueOfflineMessage({
+          tempId: "pending_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          payload: payload
+        });
       }
     }
 
@@ -2692,23 +3061,49 @@
       const file = e.target.files[0];
       if (!file) return;
 
+      const type = file.type.startsWith("video") ? "video" : "image";
+      const payload = {
+        sender: currentUser,
+        type: type,
+        time: Date.now(),
+        seen: false
+      };
+      if (activeReplyData) {
+        payload.replyTo = { ...activeReplyData };
+        clearReplyTarget();
+      }
+
+      if (!navigator.onLine) {
+        updateNetworkBanner(true);
+        const dataUrl = await blobToDataURL(file);
+        await enqueueOfflineMessage({
+          tempId: "pending_" + Date.now(),
+          payload: { ...payload, url: dataUrl },
+          pendingDataUrl: dataUrl,
+          fileName: file.name,
+          resourceType: "auto"
+        });
+        mediaInput.value = "";
+        return;
+      }
+
       uploadStatus.style.display = "block";
       uploadStatus.textContent = "Dosya yükleniyor...";
 
       try {
         const url = await uploadToCloudinary(file, file.name, "auto");
-        const type = file.type.startsWith("video") ? "video" : "image";
-
-        await pushMessageToDB({
-          sender: currentUser,
-          type: type,
-          url: url,
-          time: Date.now(),
-          seen: false
-        });
+        await pushMessageToDB({ ...payload, url: url });
         await fetchMessages();
       } catch (err) {
-        alert("Dosya yüklenemedi: " + err.message);
+        updateNetworkBanner(true);
+        const dataUrl = await blobToDataURL(file);
+        await enqueueOfflineMessage({
+          tempId: "pending_" + Date.now(),
+          payload: { ...payload, url: dataUrl },
+          pendingDataUrl: dataUrl,
+          fileName: file.name,
+          resourceType: "auto"
+        });
       } finally {
         uploadStatus.style.display = "none";
         mediaInput.value = "";
@@ -2764,29 +3159,56 @@
       ctx.drawImage(cameraPreview, 0, 0, cameraCanvas.width, cameraCanvas.height);
 
       stopCamera();
-      uploadStatus.style.display = "block";
-      uploadStatus.textContent = "Fotoğraf gönderiliyor...";
+
+      const payload = {
+        sender: currentUser,
+        type: "image",
+        time: Date.now(),
+        seen: false
+      };
+      if (activeReplyData) {
+        payload.replyTo = { ...activeReplyData };
+        clearReplyTarget();
+      }
 
       cameraCanvas.toBlob(async (blob) => {
+        if (!navigator.onLine) {
+          updateNetworkBanner(true);
+          const dataUrl = await blobToDataURL(blob);
+          await enqueueOfflineMessage({
+            tempId: "pending_" + Date.now(),
+            payload: { ...payload, url: dataUrl },
+            pendingDataUrl: dataUrl,
+            fileName: `foto_${Date.now()}.jpg`,
+            resourceType: "image"
+          });
+          return;
+        }
+
+        uploadStatus.style.display = "block";
+        uploadStatus.textContent = "Fotoğraf gönderiliyor...";
+
         try {
           const url = await uploadToCloudinary(blob, `foto_${Date.now()}.jpg`, "image");
-          await pushMessageToDB({
-            sender: currentUser,
-            type: "image",
-            url: url,
-            time: Date.now(),
-            seen: false
-          });
+          await pushMessageToDB({ ...payload, url: url });
           await fetchMessages();
         } catch (err) {
-          alert("Fotoğraf gönderilemedi: " + err.message);
+          updateNetworkBanner(true);
+          const dataUrl = await blobToDataURL(blob);
+          await enqueueOfflineMessage({
+            tempId: "pending_" + Date.now(),
+            payload: { ...payload, url: dataUrl },
+            pendingDataUrl: dataUrl,
+            fileName: `foto_${Date.now()}.jpg`,
+            resourceType: "image"
+          });
         } finally {
           uploadStatus.style.display = "none";
         }
       }, "image/jpeg", 0.9);
     });
 
-    // Ses Kaydı
+    // Ses Kaydı (Canlı "ses kaydediyor..." baloncuğu + çevrimdışı destek)
     const normalInputBar = document.getElementById("normal-input-bar");
     const recordingBar = document.getElementById("recording-bar");
     const recordBtn = document.getElementById("record-btn");
@@ -2815,6 +3237,8 @@
       timerInterval = setInterval(() => {
         recordedSeconds++;
         recTimerEl.textContent = formatDuration(recordedSeconds);
+        // Kayıt devam ettiği sürece karşı tarafa canlı sinyal gönder
+        sendActivityState("recording");
       }, 1000);
     }
 
@@ -2825,6 +3249,7 @@
 
     function resetRecordingUI() {
       stopRecTimer();
+      sendActivityState("idle", true);
       recordedSeconds = 0;
       recTimerEl.textContent = "00:00";
       recLabelEl.textContent = "Kaydediliyor...";
@@ -2861,21 +3286,47 @@
           if (!sendFlag || chunksCopy.length === 0) return;
 
           const audioBlob = new Blob(chunksCopy, { type: mimeType });
+          const payload = {
+            sender: currentUser,
+            type: "audio",
+            time: Date.now(),
+            seen: false
+          };
+          if (activeReplyData) {
+            payload.replyTo = { ...activeReplyData };
+            clearReplyTarget();
+          }
+
+          if (!navigator.onLine) {
+            updateNetworkBanner(true);
+            const dataUrl = await blobToDataURL(audioBlob);
+            await enqueueOfflineMessage({
+              tempId: "pending_" + Date.now(),
+              payload: { ...payload, url: dataUrl },
+              pendingDataUrl: dataUrl,
+              fileName: `ses_${Date.now()}.${ext}`,
+              resourceType: "video"
+            });
+            return;
+          }
+
           uploadStatus.style.display = "block";
           uploadStatus.textContent = "Ses kaydı gönderiliyor...";
 
           try {
             const url = await uploadToCloudinary(audioBlob, `ses_${Date.now()}.${ext}`, "video");
-            await pushMessageToDB({
-              sender: currentUser,
-              type: "audio",
-              url: url,
-              time: Date.now(),
-              seen: false
-            });
+            await pushMessageToDB({ ...payload, url: url });
             await fetchMessages();
           } catch (err) {
-            alert("Ses gönderilemedi: " + err.message);
+            updateNetworkBanner(true);
+            const dataUrl = await blobToDataURL(audioBlob);
+            await enqueueOfflineMessage({
+              tempId: "pending_" + Date.now(),
+              payload: { ...payload, url: dataUrl },
+              pendingDataUrl: dataUrl,
+              fileName: `ses_${Date.now()}.${ext}`,
+              resourceType: "video"
+            });
           } finally {
             uploadStatus.style.display = "none";
           }
@@ -2886,6 +3337,7 @@
         recTimerEl.textContent = "00:00";
         normalInputBar.style.display = "none";
         recordingBar.style.display = "flex";
+        sendActivityState("recording", true);
         startRecTimer();
       } catch (err) {
         alert("Mikrofon izni verilmedi: " + err.message);
@@ -2897,11 +3349,13 @@
       if (mediaRecorder.state === "recording") {
         mediaRecorder.pause();
         stopRecTimer();
+        sendActivityState("idle", true);
         pauseRecordBtn.textContent = "▶️";
         recLabelEl.textContent = "Duraklatıldı";
         recDotEl.classList.add("paused");
       } else if (mediaRecorder.state === "paused") {
         mediaRecorder.resume();
+        sendActivityState("recording", true);
         startRecTimer();
         pauseRecordBtn.textContent = "⏸️";
         recLabelEl.textContent = "Kaydediliyor...";
@@ -2968,7 +3422,6 @@
 
     function startRingtone(forcePlay = false) {
       stopRingtone();
-      // Gelen aramada susturma açıksa zil sesini çalma
       if (!forcePlay && isPeerMuted()) return;
       try {
         ringtoneCtx = new (window.AudioContext || window.webkitAudioContext)();
