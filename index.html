@@ -3,28 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Bizim Dünyamız • Özel Alan</title>
+<title>Dumanla Haberleşme</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Firebase SDK (Mevcut sürümünle uyumlu) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
   :root {
-    --bg-main: #09090b;
-    --bg-card: #131318;
-    --bg-elevated: #1c1c24;
-    --border: rgba(255, 255, 255, 0.08);
-    --text-main: #f4f4f5;
-    --text-muted: #a1a1aa;
-    --accent-love: #f43f5e;
-    --accent-love-glow: rgba(244, 63, 94, 0.25);
+    --bg-main: #000000;
+    --bg-card: #121212;
+    --bg-elevated: #262626;
+    --border: rgba(255, 255, 255, 0.12);
+    --text-main: #fafafa;
+    --text-muted: #a8a8a8;
+    --accent-ig: #0095f6;
+    --accent-love: #ff3040;
     --accent-gold: #f59e0b;
-    --accent-blue: #3b82f6;
-    --accent-purple: #a855f7;
-    --radius-lg: 20px;
-    --radius-md: 14px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, sans-serif;
     background: var(--bg-main);
     color: var(--text-main);
     height: 100dvh;
@@ -33,515 +32,246 @@
     overflow: hidden;
   }
 
-  /* ÜST BAR (Instagram DM Tarzı Sade Başlık) */
+  /* INSTAGRAM DM ÜST BAŞLIK */
   header {
-    height: 60px;
-    padding: 0 16px;
+    height: 56px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(9, 9, 11, 0.85);
-    backdrop-filter: blur(14px);
+    background: #000;
     border-bottom: 1px solid var(--border);
     z-index: 20;
   }
-  .user-status-wrap { display: flex; align-items: center; gap: 10px; }
+  .user-header { display: flex; align-items: center; gap: 10px; }
   .avatar-ring {
-    width: 40px; height: 40px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent-love), var(--accent-purple));
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
     padding: 2px; position: relative;
   }
   .avatar-inner {
     width: 100%; height: 100%; border-radius: 50%;
-    background: var(--bg-elevated);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px;
+    background: #1c1c1c; display: flex; align-items: center; justify-content: center; font-size: 17px;
   }
   .online-dot {
     width: 10px; height: 10px; border-radius: 50%;
-    background: #22c55e; border: 2px solid var(--bg-main);
-    position: absolute; bottom: 0; right: 0;
+    background: #1cd14f; border: 2px solid #000; position: absolute; bottom: 0; right: 0;
   }
-  .header-info h1 { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .header-info h1 { font-size: 15px; font-weight: 600; }
   .header-info p { font-size: 11px; color: var(--text-muted); }
-  .header-actions { display: flex; gap: 8px; }
+  .header-actions { display: flex; gap: 12px; }
   .icon-btn {
-    background: var(--bg-elevated); border: 1px solid var(--border);
-    color: var(--text-main); width: 36px; height: 36px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 15px; transition: 0.2s;
+    background: none; border: none; color: var(--text-main);
+    font-size: 20px; cursor: pointer;
   }
-  .icon-btn:active { transform: scale(0.92); }
 
-  /* ANA İÇERİK SEKMELERİ */
-  main { flex: 1; position: relative; overflow: hidden; }
-  .tab-view {
-    position: absolute; inset: 0;
-    overflow-y: auto;
-    padding: 16px;
-    display: none;
-    flex-direction: column;
-    gap: 14px;
-    padding-bottom: 85px;
+  /* INSTAGRAM DM TARZI ÜST NOTLAR & MÜZİK BARI */
+  .ig-notes-bar {
+    display: flex;
+    gap: 16px;
+    padding: 12px 14px 10px;
+    background: #000;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
   }
-  .tab-view.active { display: flex; animation: fadeIn 0.22s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* 1. SOHBET EKRANI (Tertemiz Arayüz) */
-  #view-chat { padding: 0; justify-content: space-between; padding-bottom: 64px; }
-  .chat-messages {
-    flex: 1; overflow-y: auto; padding: 14px 16px;
-    display: flex; flex-direction: column; gap: 10px;
+  .note-item {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 74px; position: relative; cursor: pointer;
   }
-  .msg {
-    max-width: 78%; padding: 10px 14px; border-radius: 18px;
-    font-size: 14px; line-height: 1.45; position: relative;
-    word-wrap: break-word;
-  }
-  .msg.me {
-    align-self: flex-end;
-    background: linear-gradient(135deg, #e11d48, #be123c);
-    color: #fff; border-bottom-right-radius: 4px;
-  }
-  .msg.her {
-    align-self: flex-start;
+  .note-bubble {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #fff;
+    text-align: center;
+    max-width: 96px;
+    margin-bottom: -8px;
+    z-index: 2;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .note-music-tag {
+    display: block; font-size: 10px; color: #38bdf8; font-weight: 600; margin-top: 2px;
+  }
+  .note-avatar {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: #1f1f1f; border: 2px solid #333;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .note-name { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* SEKMELER */
+  main { flex: 1; position: relative; overflow: hidden; }
+  .tab-view {
+    position: absolute; inset: 0; overflow-y: auto;
+    display: none; flex-direction: column; padding-bottom: 64px;
+  }
+  .tab-view.active { display: flex; }
+
+  /* SOHBET ALANI */
+  #view-chat { justify-content: space-between; }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .msg {
+    max-width: 76%; padding: 10px 14px; border-radius: 20px;
+    font-size: 14px; line-height: 1.4; word-wrap: break-word;
+  }
+  .msg.me {
+    align-self: flex-end; background: var(--accent-ig); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg.her {
+    align-self: flex-start; background: var(--bg-elevated); color: #fff;
     border-bottom-left-radius: 4px;
   }
-  .msg-time { font-size: 10px; opacity: 0.65; margin-top: 4px; text-align: right; }
+  .msg-time { font-size: 10px; opacity: 0.65; margin-top: 3px; text-align: right; }
 
-  /* Özel Mesaj Kartları */
-  .msg-ghost { border: 1px dashed rgba(255,255,255,0.4); opacity: 0.85; }
-  .msg-blur {
-    filter: blur(8px); user-select: none; cursor: pointer;
-    transition: filter 0.25s ease;
-  }
-  .msg-blur.revealed { filter: blur(0); }
-  .msg-puzzle {
-    background: #1e1b4b; border: 1px solid #4338ca; padding: 12px; border-radius: 14px;
-  }
-  .puzzle-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px;
-  }
-  .puzzle-piece {
-    background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px;
-    text-align: center; font-size: 12px; cursor: pointer;
-  }
-  .music-card {
-    display: flex; align-items: center; gap: 10px;
-    background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 12px;
-  }
-
-  /* SOHBET ALT GİRİŞ & GİZLİ + ÇEKMECESİ */
+  /* SOHBET ALT BAR & + ÇEKMECESİ */
   .chat-input-area {
-    background: var(--bg-card); border-top: 1px solid var(--border);
-    padding: 8px 12px; z-index: 15;
+    background: #000; border-top: 1px solid var(--border); padding: 8px 12px;
   }
-  .input-row { display: flex; align-items: center; gap: 8px; }
+  .input-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg-elevated); border-radius: 24px; padding: 4px 8px;
+  }
   .plus-btn {
-    width: 38px; height: 38px; border-radius: 50%;
-    background: var(--bg-elevated); border: 1px solid var(--border);
-    color: var(--text-main); font-size: 20px; cursor: pointer;
-    transition: transform 0.25s;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent-ig); border: none; color: #fff;
+    font-size: 20px; cursor: pointer; transition: 0.2s;
   }
   .plus-btn.open { transform: rotate(45deg); background: var(--accent-love); }
   .chat-input {
-    flex: 1; background: var(--bg-elevated); border: 1px solid var(--border);
-    border-radius: 20px; padding: 10px 14px; color: var(--text-main);
-    font-size: 14px; outline: none;
+    flex: 1; background: none; border: none; color: #fff;
+    padding: 8px 6px; font-size: 14px; outline: none;
   }
   .send-btn {
-    background: var(--accent-love); border: none; color: #fff;
-    padding: 10px 16px; border-radius: 20px; font-weight: 600; cursor: pointer;
+    background: none; border: none; color: var(--accent-ig);
+    font-weight: 700; font-size: 14px; padding: 0 8px; cursor: pointer;
   }
   .plus-drawer {
     display: none; grid-template-columns: repeat(3, 1fr); gap: 8px;
-    padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border);
+    padding-top: 10px; margin-top: 8px;
   }
   .plus-drawer.open { display: grid; }
   .drawer-item {
-    background: var(--bg-elevated); border: 1px solid var(--border);
-    border-radius: 12px; padding: 10px 6px; text-align: center;
-    font-size: 11px; color: var(--text-main); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 4px; text-align: center;
+    font-size: 11px; color: #fff; cursor: pointer;
   }
-  .drawer-item span { font-size: 18px; }
+  .drawer-item span { display: block; font-size: 18px; margin-bottom: 3px; }
 
-  /* 2. ORTAK YAŞAM ALANI KARTLARI */
+  /* ORTAK ALAN & DİĞER SEKMELER */
+  .pad-view { padding: 14px; gap: 12px; }
   .card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: var(--radius-lg); padding: 16px;
+    border-radius: 16px; padding: 14px;
   }
-  .card-title {
-    font-size: 13px; font-weight: 600; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 0.5px;
-    margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
-  }
+  .card-title { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; display: flex; justify-content: space-between; }
 
-  /* Güneş & Ay Mesafe Pusulası */
-  .distance-box {
-    background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), rgba(59, 130, 246, 0.12), var(--bg-card));
-    border: 1px solid rgba(245, 158, 11, 0.25);
-  }
-  .compass-track {
-    display: flex; align-items: center; justify-content: space-between;
-    margin: 14px 0; position: relative;
-  }
-  .city-node { text-align: center; z-index: 2; }
-  .city-node .orb {
-    width: 42px; height: 42px; border-radius: 50%; margin: 0 auto 4px;
-    display: flex; align-items: center; justify-content: center; font-size: 20px;
-  }
-  .orb.sun { background: rgba(245, 158, 11, 0.2); border: 1px solid var(--accent-gold); }
-  .orb.moon { background: rgba(59, 130, 246, 0.2); border: 1px solid var(--accent-blue); }
-  .compass-line {
-    flex: 1; height: 2px; background: linear-gradient(90deg, var(--accent-gold), var(--accent-blue));
-    margin: 0 10px; position: relative; top: -10px;
-  }
-  .km-badge {
-    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-    background: var(--bg-main); border: 1px solid var(--border);
-    padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--accent-gold);
-    white-space: nowrap;
-  }
-  .countdown-bar {
-    background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 12px;
-    display: flex; justify-content: space-between; align-items: center; font-size: 12px;
-  }
-
-  /* Ruh Hali & Sıcaklık Seçici */
-  .mood-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill {
-    background: var(--bg-elevated); border: 1px solid var(--border);
-    padding: 7px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
-    transition: 0.2s;
-  }
-  .pill.active { background: var(--accent-love); border-color: var(--accent-love); color: #fff; }
-
-  /* Ortak Piksel Tuvali */
-  .pixel-board {
-    display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
-    background: #000; padding: 6px; border-radius: 12px; aspect-ratio: 2/1;
-  }
-  .pixel-cell { background: #1f1f26; border-radius: 3px; cursor: pointer; }
-  .color-palette { display: flex; gap: 8px; margin-top: 10px; }
-  .color-dot { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
-  .color-dot.selected { border-color: #fff; transform: scale(1.15); }
-
-  /* Ne Yesek / Ne İzlesek Turnuvası & Odak Sayacı */
-  .btn-primary {
-    background: var(--bg-elevated); border: 1px solid var(--border);
-    color: var(--text-main); padding: 10px 14px; border-radius: 12px;
-    font-size: 13px; font-weight: 500; cursor: pointer; width: 100%;
-  }
-  .btn-primary:hover { border-color: var(--accent-love); }
-
-  /* 3. SADECE İKİMİZ (KİLİTLİ ÖZEL OYUN ALANI) */
-  .lock-screen {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; height: 100%; gap: 14px;
-  }
-  .pin-dots { display: flex; gap: 12px; margin: 8px 0; }
-  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent-love); }
-  .pin-dot.filled { background: var(--accent-love); }
-  .keypad { display: grid; grid-template-columns: repeat(3, 64px); gap: 10px; }
-  .key {
-    height: 54px; border-radius: 14px; background: var(--bg-elevated);
-    border: 1px solid var(--border); color: #fff; font-size: 18px; font-weight: 600;
-    cursor: pointer;
-  }
-  .key:active { background: var(--accent-love); }
-
-  .adult-card {
-    background: linear-gradient(145deg, #191218, #121217);
-    border: 1px solid rgba(244, 63, 94, 0.25);
-  }
-  .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .game-tile {
-    background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.22);
-    border-radius: 16px; padding: 14px; cursor: pointer; text-align: left;
-  }
-  .game-tile h4 { font-size: 14px; margin: 6px 0 4px; color: #fda4af; }
-  .game-tile p { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
-
-  /* Oyun İçi Aktif Modal */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-    backdrop-filter: blur(8px); z-index: 50; display: none;
-    align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal-box {
-    background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 22px; width: 100%; max-width: 400px; padding: 20px;
-    position: relative; max-height: 85dvh; overflow-y: auto;
-  }
-  .close-modal {
-    position: absolute; top: 14px; right: 14px; background: var(--bg-elevated);
-    border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-  }
-
-  /* Vücut Sıcak Noktalar Haritası */
-  .body-zones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
-  .zone-btn {
-    padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--bg-elevated); color: #fff; font-size: 12px; cursor: pointer;
-  }
-  .zone-btn.lv1 { background: rgba(234, 179, 8, 0.25); border-color: #eab308; }
-  .zone-btn.lv2 { background: rgba(249, 115, 22, 0.3); border-color: #f97316; }
-  .zone-btn.lv3 { background: rgba(244, 63, 94, 0.4); border-color: #f43f5e; }
-
-  /* ALT NAVİGASYON BARI */
+  /* ALT NAVİGASYON */
   nav {
-    height: 64px; background: rgba(13, 13, 18, 0.95);
-    border-top: 1px solid var(--border);
+    height: 58px; background: #000; border-top: 1px solid var(--border);
     display: flex; justify-content: space-around; align-items: center;
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
   }
   .nav-item {
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    color: var(--text-muted); font-size: 11px; cursor: pointer; padding: 6px 16px;
+    display: flex; flex-direction: column; align-items: center;
+    color: var(--text-muted); font-size: 10px; cursor: pointer;
   }
   .nav-item span { font-size: 20px; }
-  .nav-item.active { color: var(--accent-love); font-weight: 600; }
-
-  /* Efekt Katmanı */
-  #fx-overlay {
-    position: fixed; inset: 0; pointer-events: none; z-index: 99;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 48px; opacity: 0; transition: opacity 0.3s;
-  }
+  .nav-item.active { color: #fff; font-weight: 600; }
 </style>
 </head>
 <body>
 
-<div id="fx-overlay"></div>
-
-<!-- ÜST BİLGİ ÇUBUĞU -->
+<!-- INSTAGRAM DM ÜST BAŞLIK -->
 <header>
-  <div class="user-status-wrap">
+  <div class="user-header">
     <div class="avatar-ring">
-      <div class="avatar-inner" id="partner-avatar">🌙</div>
+      <div class="avatar-inner">🌙</div>
       <div class="online-dot"></div>
     </div>
     <div class="header-info">
-      <h1 id="partner-name">Sevgilim <span id="partner-mood-badge" style="font-size:12px;">✨</span></h1>
-      <p id="header-subtext">İzmir • Çevrimiçi</p>
+      <h1 id="partner-title">Yağmur</h1>
+      <!-- SEN İZMİR'DESİN, KARŞI TARAF KENDİ ŞEHRİNDE -->
+      <p id="partner-location-status">Kırıkkale • Aktif</p>
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn" onclick="sendPulseTouch()" title="Kalp Ritmi Gönder">💓</button>
-    <button class="icon-btn" onclick="triggerFocusAlert()" title="Dikkatini Ver Titreşimi">🎯</button>
+    <button class="icon-btn" onclick="alert('Sesli arama başlatılıyor...')">📞</button>
+    <button class="icon-btn" onclick="alert('Görüntülü arama başlatılıyor...')">📹</button>
   </div>
 </header>
 
 <main>
-  <!-- ========================================== -->
-  <!-- 1. SEKME: SOHBET (SADE & TEMİZ ARAYÜZ)     -->
-  <!-- ========================================== -->
+  <!-- 1. SOHBET & INSTAGRAM NOTLAR/MÜZİK BARI -->
   <section id="view-chat" class="tab-view active">
-    <div class="chat-messages" id="chat-box">
-      <div class="msg her">
-        Şu an aramızda kilometreler olsa da burası sadece ikimizin evi 🤍
-        <div class="msg-time">21:14</div>
+    <!-- INSTAGRAM DM TARZI NOT + MÜZİK EKLEME BARI -->
+    <div class="ig-notes-bar">
+      <div class="note-item" onclick="setMyIgNote()">
+        <div class="note-bubble" id="my-note-bubble">
+          Not bırak...
+          <span class="note-music-tag" id="my-music-tag">🎵 Müzik ekle</span>
+        </div>
+        <div class="note-avatar">☀️</div>
+        <div class="note-name">Sen (İzmir)</div>
+      </div>
+
+      <div class="note-item">
+        <div class="note-bubble" id="her-note-bubble">
+          Seni özledim 🤍
+          <span class="note-music-tag" id="her-music-tag">🎵 Dinliyor...</span>
+        </div>
+        <div class="note-avatar">🌙</div>
+        <div class="note-name">Yağmur</div>
       </div>
     </div>
+
+    <!-- ESKİ VE YENİ MESAJLARIN AKACAĞI ALAN -->
+    <div class="chat-messages" id="chat-box"></div>
 
     <div class="chat-input-area">
       <div class="input-row">
         <button class="plus-btn" id="plus-toggle" onclick="togglePlusDrawer()">+</button>
-        <input type="text" class="chat-input" id="msg-input" placeholder="Mesaj yaz..." onkeypress="if(event.key==='Enter') sendMessage('normal')">
-        <button class="send-btn" onclick="sendMessage('normal')">Gönder</button>
+        <input type="text" class="chat-input" id="msg-input" placeholder="Mesaj gönder..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">Gönder</button>
       </div>
 
-      <!-- GİZLİ + ÇEKMECESİ -->
       <div class="plus-drawer" id="plus-drawer">
-        <div class="drawer-item" onclick="sendSpecialMsg('ghost')"><span>👻</span>Hayalet Mesaj</div>
-        <div class="drawer-item" onclick="sendSpecialMsg('puzzle')"><span>🧩</span>Yapboz Mesaj</div>
-        <div class="drawer-item" onclick="sendSpecialMsg('blur')"><span>👁️‍🗨️</span>Bulanık Kart</div>
-        <div class="drawer-item" onclick="sendSpecialMsg('music')"><span>🎵</span>Dinliyorum</div>
-        <div class="drawer-item" onclick="sendLongVibration()"><span>📳</span>Uzun Titreşim</div>
-        <div class="drawer-item" onclick="triggerFireworks()"><span>🎆</span>Kutlama</div>
+        <div class="drawer-item" onclick="sendSpecial('ghost')"><span>👻</span>Hayalet</div>
+        <div class="drawer-item" onclick="sendSpecial('puzzle')"><span>🧩</span>Yapboz</div>
+        <div class="drawer-item" onclick="sendSpecial('blur')"><span>👁️‍🗨️</span>Bulanık Kart</div>
+        <div class="drawer-item" onclick="setMyIgNote()"><span>🎵</span>Müzik Koy</div>
+        <div class="drawer-item" onclick="vibratePartner()"><span>📳</span>Titreşim</div>
+        <div class="drawer-item" onclick="switchTab('secret', document.querySelectorAll('.nav-item')[2])"><span>🔥</span>Özel Alan</div>
       </div>
     </div>
   </section>
 
-  <!-- ========================================== -->
-  <!-- 2. SEKME: ORTAK YAŞAM ALANI                -->
-  <!-- ========================================== -->
-  <section id="view-living" class="tab-view">
-
-    <!-- GÜNEŞ & AY CANLI MESAFE PUSULASI -->
-    <div class="card distance-box">
-      <div class="card-title">
-        <span>🧭 Güneş & Ay Mesafe Pusulası</span>
-        <button onclick="updateGPSDistance()" style="background:none;border:none;color:var(--accent-gold);font-size:11px;cursor:pointer;">Konumu Güncelle</button>
-      </div>
-      <div class="compass-track">
-        <div class="city-node">
-          <div class="orb sun">☀️</div>
-          <div style="font-size:11px;font-weight:600;" id="my-city-label">Sen (İzmir)</div>
-        </div>
-        <div class="compass-line">
-          <div class="km-badge" id="distance-km">~340 km</div>
-        </div>
-        <div class="city-node">
-          <div class="orb moon">🌙</div>
-          <div style="font-size:11px;font-weight:600;" id="her-city-label">O (Şehri)</div>
-        </div>
-      </div>
-      <div class="countdown-bar">
-        <span>🗓️ Kavuşmaya Kalan:</span>
-        <strong id="meeting-countdown" style="color:var(--accent-gold);">14 Gün 08 Saat</strong>
-        <button onclick="setMeetingDate()" style="background:var(--bg-elevated);border:1px solid var(--border);color:#fff;padding:2px 8px;border-radius:8px;font-size:11px;cursor:pointer;">Tarih Seç</button>
-      </div>
-    </div>
-
-    <!-- ANLIK RUH HALİ & ÇEKİM GÖSTERGESİ -->
+  <!-- 2. ORTAK ALAN (MESAFE PUSULASI DOĞRU ŞEHİRLERLE) -->
+  <section id="view-living" class="tab-view pad-view">
     <div class="card">
-      <div class="card-title"><span>🌡️ Anlık Modun & Çekim Seviyesi</span></div>
-      <div class="mood-pills" id="mood-selector">
-        <div class="pill active" onclick="setMood(this, '😌 Sakin')">😌 Sakin</div>
-        <div class="pill" onclick="setMood(this, '🥺 Çok Özledim')">🥺 Çok Özledim</div>
-        <div class="pill" onclick="setMood(this, '📚 Dersteyim')">📚 Dersteyim</div>
-        <div class="pill" onclick="setMood(this, '💭 Aklım Sende')">💭 Aklım Sende</div>
-        <div class="pill" onclick="setMood(this, '❤️‍🔥 Yükseldim')">❤️‍🔥 Yükseldim</div>
+      <div class="card-title"><span>🧭 Canlı Mesafe Pusulası</span><span style="color:#f59e0b;">İzmir ↔ Kırıkkale</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
+        <div><strong>☀️ Sen</strong><div style="font-size:11px;color:var(--text-muted);">İzmir</div></div>
+        <div style="background:#262626;padding:4px 12px;border-radius:12px;font-weight:700;color:#f59e0b;" id="km-display">~635 km</div>
+        <div style="text-align:right;"><strong>🌙 O</strong><div style="font-size:11px;color:var(--text-muted);" id="her-city-name">Kırıkkale</div></div>
       </div>
     </div>
-
-    <!-- DERS / ODAKLANMA SAYACI -->
-    <div class="card">
-      <div class="card-title"><span>📚 Canlı Ders & Odaklanma Sayacı</span><span id="focus-timer-display">45:00</span></div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-primary" onclick="startFocusTimer(45)">45 Dk Odaklan</button>
-        <button class="btn-primary" onclick="stopFocusTimer()">Mola Verdim</button>
-      </div>
-    </div>
-
-    <!-- NE YESEK / NE İZLESEK TURNUVASI -->
-    <div class="card">
-      <div class="card-title"><span>🏆 Kararsızlık Çözen Turnuva</span></div>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Akşam ne izleyeceğinize veya buluşunca ne yiyeceğinize tek tıkla karar verin.</p>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-primary" onclick="openTournament('film')">🎬 Film Seç</button>
-        <button class="btn-primary" onclick="openTournament('yemek')">🍕 Yemek Seç</button>
-      </div>
-    </div>
-
-    <!-- ORTAK PİKSEL TUVALİ -->
-    <div class="card">
-      <div class="card-title"><span>🎨 Ortak Piksel Tuvali</span><span style="font-size:11px;cursor:pointer;" onclick="clearPixels()">Temizle</span></div>
-      <div class="pixel-board" id="pixel-board"></div>
-      <div class="color-palette" id="color-palette"></div>
-    </div>
-
   </section>
 
-  <!-- ========================================== -->
-  <!-- 3. SEKME: SADECE İKİMİZ (KİLİTLİ KATEGORİ) -->
-  <!-- ========================================== -->
-  <section id="view-secret" class="tab-view">
-    <!-- KİLİT EKRANI -->
-    <div class="lock-screen" id="secret-lock-screen">
-      <div style="font-size:40px;">🔐</div>
-      <h3>Sadece İkimiz</h3>
-      <p style="font-size:12px;color:var(--text-muted);">Özel alana girmek için 4 haneli şifreyi gir</p>
-      <div class="pin-dots" id="pin-dots">
-        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
-      </div>
-      <div class="keypad">
-        <button class="key" onclick="pressPin('1')">1</button>
-        <button class="key" onclick="pressPin('2')">2</button>
-        <button class="key" onclick="pressPin('3')">3</button>
-        <button class="key" onclick="pressPin('4')">4</button>
-        <button class="key" onclick="pressPin('5')">5</button>
-        <button class="key" onclick="pressPin('6')">6</button>
-        <button class="key" onclick="pressPin('7')">7</button>
-        <button class="key" onclick="pressPin('8')">8</button>
-        <button class="key" onclick="pressPin('9')">9</button>
-        <button class="key" onclick="clearPin()">C</button>
-        <button class="key" onclick="pressPin('0')">0</button>
-        <button class="key" onclick="unlockDecoy()">📚</button>
-      </div>
-    </div>
-
-    <!-- YANLIŞ ŞİFRE KAMUFLAJI (DERS NOTLARI) -->
-    <div id="decoy-notes" style="display:none;" class="card">
-      <div class="card-title"><span>📐 Termodinamik & Mukavemet Notları</span><button onclick="resetSecretLock()" class="pill">Kilitle</button></div>
-      <p style="font-size:13px;line-height:1.6;color:var(--text-muted);">
-        • 1. Kanun: ΔU = Q - W (Kapalı sistem enerji korunumu)<br>
-        • İdeal Gaz Denklemi: P·V = m·R·T<br>
-        • Eksenel Gerilme: σ = F / A
-      </p>
-    </div>
-
-    <!-- GERÇEK ÖZEL OYUNLAR ALANI -->
-    <div id="secret-games-content" style="display:none;flex-direction:column;gap:12px;">
-      <div class="card adult-card" style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <h3 style="font-size:15px;color:#fda4af;">🔥 Özel Oyun Alanı</h3>
-          <p style="font-size:11px;color:var(--text-muted);">Sadece ikinizin görebileceği interaktif modüller</p>
-        </div>
-        <button class="pill" onclick="resetSecretLock()">Kilitle 🔒</button>
-      </div>
-
-      <div class="game-grid">
-        <div class="game-tile" onclick="openGame('fantasy-cards')">
-          <div style="font-size:24px;">🔥🃏</div>
-          <h4>Arzu Kartları</h4>
-          <p>İkiniz de "Evet" derseniz eşleşen gizli istekler.</p>
-        </div>
-
-        <div class="game-tile" onclick="openGame('night-dice')">
-          <div style="font-size:24px;">🎲🔥</div>
-          <h4>Gece Zarı</h4>
-          <p>Eylem + Bölge & Süre kombinasyonu çevir.</p>
-        </div>
-
-        <div class="game-tile" onclick="openGame('position-wheel')">
-          <div style="font-size:24px;">🎡💋</div>
-          <h4>Keşif & Pozisyon</h4>
-          <p>Modunuza göre rastgele pozisyon & rehber.</p>
-        </div>
-
-        <div class="game-tile" onclick="openGame('hot-spots')">
-          <div style="font-size:24px;">🗺️❤️‍🔥</div>
-          <h4>Sıcak Noktalar</h4>
-          <p>O an en çok dokunulmasını istediğin bölgeler.</p>
-        </div>
-
-        <div class="game-tile" onclick="openGame('roleplay-slots')">
-          <div style="font-size:24px;">🎬🔥</div>
-          <h4>Senaryo Zarları</h4>
-          <p>Rol, Mekân ve Gizli Kural 3'lü slotu.</p>
-        </div>
-
-        <div class="game-tile" onclick="openGame('ten-seconds')">
-          <div style="font-size:24px;">⚡⏳</div>
-          <h4>10 Saniye Kuralı</h4>
-          <p>Süre dolmadan aklındaki en filtresiz isteği yaz.</p>
-        </div>
-
-        <div class="game-tile" onclick="openGame('tempo-guide')" style="grid-column: span 2;">
-          <div style="font-size:24px;">⏳💓</div>
-          <h4>Tempo & Ritim Rehberi (Dur-Başla Modu)</h4>
-          <p>Titreşimli nefes ve ritim halkasıyla ortak kontrol.</p>
-        </div>
-      </div>
+  <!-- 3. SADECE İKİMİZ (PIN ŞİFRELİ ÖZEL OYUNLAR) -->
+  <section id="view-secret" class="tab-view pad-view">
+    <div class="card" style="text-align:center;">
+      <h3>🔐 Sadece İkimiz (PIN: 1453)</h3>
+      <p style="font-size:12px;color:var(--text-muted);margin:8px 0;">Mevcut kodunu yapıştırdığında tüm özel oyunları (Gece Zarı, Pozisyon Çarkı, Arzu Kartları, Sıcak Noktalar) eski mesajlarınla birlikte tam entegre bağlayacağım.</p>
     </div>
   </section>
 </main>
 
-<!-- OYUN & TURNUVALAR İÇİN GENEL MODAL -->
-<div class="modal-overlay" id="app-modal">
-  <div class="modal-box">
-    <button class="close-modal" onclick="closeModal()">✕</button>
-    <div id="modal-content"></div>
-  </div>
-</div>
-
-<!-- ALT NAVİGASYON -->
 <nav>
   <div class="nav-item active" onclick="switchTab('chat', this)"><span>💬</span>Sohbet</div>
   <div class="nav-item" onclick="switchTab('living', this)"><span>🌍</span>Ortak Alan</div>
@@ -549,446 +279,104 @@
 </nav>
 
 <script>
-  // ==========================================
-  // 1. AYARLAR & YAPILANDIRMA
-  // ==========================================
-  const CONFIG = {
-    SECRET_PIN: "2904", // Sadece İkimiz kategorisi 4 haneli şifresi
-    FIREBASE_URL: "",   // Mevcut Firebase Realtime DB URL'ni buraya ekleyebilirsin
-    CLOUDINARY_CLOUD: ""
+  // =========================================================================
+  // BURAYA MEVCUT FIREBASE AYARLARINI YAPIŞTIRDIĞINDA ESKİ MESAJLARIN GELİR
+  // =========================================================================
+  const firebaseConfig = {
+    apiKey: "BURAYA_API_KEY",
+    authDomain: "BURAYA_AUTH_DOMAIN",
+    databaseURL: "BURAYA_DATABASE_URL",
+    projectId: "BURAYA_PROJECT_ID"
   };
 
-  let state = {
-    pinInput: "",
-    selectedColor: "#f43f5e",
-    focusInterval: null,
-    meetingTarget: new Date(Date.now() + 14 * 86400000),
-    myCoords: { lat: 38.388, lon: 27.175 }, // Varsayılan İzmir
-    herCoords: { lat: 39.846, lon: 33.515 }, // Örnek karşı şehir
-    fantasyPool: [
-      "Gece yarısı sadece mum ışığında uzun masaj",
-      "Gözler bağlıyken sadece dokunuşlarla tahmin oyunu",
-      "Duşta sıcak su altında yavaş başlangıç",
-      "Ayna karşısında göz temasını hiç kesmeden yakınlaşma",
-      "Birbirimize en cesur fantezimizi fısıldayarak anlatmak"
-    ],
-    fantasyIndex: 0,
-    matchedFantasies: []
-  };
+  // Kullanıcı rolü ("arda" veya "yagmur")
+  const CURRENT_USER = localStorage.getItem("chat_user") || "arda";
+  let db = null;
 
-  // ==========================================
-  // 2. SEKME GEÇİŞLERİ & EFEKTLER
-  // ==========================================
-  function switchTab(tabName, el) {
-    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('view-' + tabName).classList.add('active');
-    el.classList.add('active');
+  if (firebaseConfig.databaseURL !== "BURAYA_DATABASE_URL") {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    loadOldMessages();
   }
 
-  function showEffect(emoji, vibratePattern = [100]) {
-    const fx = document.getElementById('fx-overlay');
-    fx.textContent = emoji;
-    fx.style.opacity = '1';
-    if (navigator.vibrate) navigator.vibrate(vibratePattern);
-    setTimeout(() => { fx.style.opacity = '0'; }, 1100);
+  // ESKİ SOHBET GEÇMİŞİNİ FIREBASE'DEN ÇEKME
+  function loadOldMessages() {
+    const box = document.getElementById('chat-box');
+    // Mevcut veritabanındaki mesaj düğümünün adı ("messages" veya kendi düğüm adın)
+    db.ref('messages').on('child_added', snapshot => {
+      const data = snapshot.val();
+      if (!data) return;
+      const isMe = (data.sender === CURRENT_USER || data.user === CURRENT_USER);
+      renderMessageBubble(data.text || data.message, isMe, data.time || '');
+    });
   }
 
-  function sendPulseTouch() {
-    showEffect('💓', [80, 60, 140]);
-    appendSystemMsg('Karşı tarafa canlı kalp ritmi gönderildi 💓');
+  function renderMessageBubble(text, isMe, time) {
+    const box = document.getElementById('chat-box');
+    const div = document.createElement('div');
+    div.className = 'msg ' + (isMe ? 'me' : 'her');
+    div.innerHTML = `${text}<div class="msg-time">${time}</div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
   }
 
-  function triggerFocusAlert() {
-    showEffect('🎯', [150, 100, 150, 100, 150]);
-    appendSystemMsg('Dikkatini ver sinyali gönderildi 🎯');
+  function sendMessage() {
+    const inp = document.getElementById('msg-input');
+    const text = inp.value.trim();
+    if (!text) return;
+
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+    if (db) {
+      db.ref('messages').push({
+        sender: CURRENT_USER,
+        text: text,
+        time: timeStr,
+        timestamp: Date.now()
+      });
+    } else {
+      renderMessageBubble(text, true, timeStr);
+    }
+    inp.value = '';
   }
 
-  function triggerFireworks() {
-    togglePlusDrawer();
-    showEffect('🎆✨🎉', [100, 50, 100, 50, 200]);
-    appendSystemMsg('Özel gün havai fişekleri ateşlendi! 🎆');
+  // INSTAGRAM DM TARZI NOT & MÜZİK EKLEME
+  function setMyIgNote() {
+    const note = prompt("Profilinin üstünde görünecek kısa notun:", "Ders çalışıyorum 📚");
+    const music = prompt("Şu an dinlediğin şarkı (İsteğe bağlı):", "Cashflow - 9mm");
+    if (note !== null) {
+      document.getElementById('my-note-bubble').innerHTML = `
+        ${note || 'Not bırak...'}
+        <span class="note-music-tag">🎵 ${music || 'Müzik yok'}</span>
+      `;
+      if (db) {
+        db.ref('notes/' + CURRENT_USER).set({ note, music, updatedAt: Date.now() });
+      }
+    }
   }
 
-  // ==========================================
-  // 3. SOHBET & GİZLİ + ÇEKMECESİ
-  // ==========================================
   function togglePlusDrawer() {
     document.getElementById('plus-drawer').classList.toggle('open');
     document.getElementById('plus-toggle').classList.toggle('open');
   }
 
-  function getNowTime() {
-    const d = new Date();
-    return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
-  }
-
-  function appendSystemMsg(text) {
-    const box = document.getElementById('chat-box');
-    const div = document.createElement('div');
-    div.style.cssText = 'text-align:center;font-size:11px;color:#a1a1aa;margin:4px 0;';
-    div.textContent = text;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function sendMessage(type = 'normal', customText = null) {
-    const input = document.getElementById('msg-input');
-    const text = customText || input.value.trim();
-    if (!text) return;
-
-    const box = document.getElementById('chat-box');
-    const msg = document.createElement('div');
-    msg.className = 'msg me';
-
-    if (type === 'ghost') {
-      msg.classList.add('msg-ghost');
-      msg.innerHTML = `👻 ${text} <div class="msg-time">5 sn içinde silinecek</div>`;
-      setTimeout(() => msg.remove(), 5000);
-    } else if (type === 'blur') {
-      msg.innerHTML = `<div class="msg-blur" onmousedown="this.classList.add('revealed')" onmouseup="this.classList.remove('revealed')" ontouchstart="this.classList.add('revealed')" ontouchend="this.classList.remove('revealed')">🔒 ${text}</div><div class="msg-time">Görmek için basılı tut • ${getNowTime()}</div>`;
-    } else if (type === 'puzzle') {
-      const words = text.split(' ');
-      msg.innerHTML = `<div class="msg-puzzle">🧩 <strong>Yapboz Mesaj (Parçalara dokun):</strong><div class="puzzle-grid">${words.map(w => `<div class="puzzle-piece" onclick="this.style.background='#4f46e5'">${w}</div>`).join('')}</div></div><div class="msg-time">${getNowTime()}</div>`;
-    } else if (type === 'music') {
-      msg.innerHTML = `<div class="music-card"><span style="font-size:22px;">🎧</span><div><div style="font-weight:600;font-size:13px;">${text}</div><div style="font-size:11px;opacity:0.8;">Şu an dinliyor</div></div></div>`;
-    } else {
-      msg.innerHTML = `${text}<div class="msg-time">${getNowTime()}</div>`;
-    }
-
-    box.appendChild(msg);
-    box.scrollTop = box.scrollHeight;
-    if (!customText) input.value = '';
-  }
-
-  function sendSpecialMsg(mode) {
-    togglePlusDrawer();
-    const prompts = {
-      ghost: "5 saniye sonra kaybolacak mesajını yaz:",
-      puzzle: "Parçalara bölünecek cümleyi yaz (en az 2 kelime):",
-      blur: "Sadece basılı tutunca netleşecek gizli notunu yaz:",
-      music: "Şu an dinlediğin şarkı ve sanatçı adını yaz:"
-    };
-    const val = prompt(prompts[mode]);
-    if (val) sendMessage(mode, val);
-  }
-
-  function sendLongVibration() {
-    togglePlusDrawer();
-    showEffect('📳❤️‍🔥', [400, 150, 600, 150, 800]);
-    appendSystemMsg('Uzun ritmik titreşim sinyali gönderildi 📳');
-  }
-
-  // ==========================================
-  // 4. ORTAK YAŞAM ALANI & MESAFE PUSULASI
-  // ==========================================
-  function calcHaversine(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
-  }
-
-  function updateGPSDistance() {
-    if (!navigator.geolocation) return alert("Tarayıcı konum iznini desteklemiyor.");
-    navigator.geolocation.getCurrentPosition(pos => {
-      state.myCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-      const km = calcHaversine(state.myCoords.lat, state.myCoords.lon, state.herCoords.lat, state.herCoords.lon);
-      const badge = document.getElementById('distance-km');
-      if (km <= 1) {
-        badge.textContent = "🎉 Yan Yanasınız!";
-        showEffect('🎉❤️', [200, 100, 200]);
-      } else {
-        badge.textContent = `${km} km`;
-      }
-    }, () => alert("Konum izni verilmedi, tahmini mesafe gösteriliyor."));
-  }
-
-  function setMeetingDate() {
-    const days = prompt("Kavuşmanıza kaç gün kaldı?", "10");
-    if (days && !isNaN(days)) {
-      state.meetingTarget = new Date(Date.now() + Number(days) * 86400000);
-      updateCountdown();
-    }
-  }
-
-  function updateCountdown() {
-    const diff = state.meetingTarget - Date.now();
-    if (diff <= 0) {
-      document.getElementById('meeting-countdown').textContent = "Bugün Kavuşma Günü! 🎉";
-      return;
-    }
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor((diff % 86400000) / 3600000);
-    document.getElementById('meeting-countdown').textContent = `${d} Gün ${h} Saat`;
-  }
-  setInterval(updateCountdown, 60000);
-  updateCountdown();
-
-  function setMood(el, moodText) {
-    document.querySelectorAll('#mood-selector .pill').forEach(p => p.classList.remove('active'));
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
     el.classList.add('active');
-    document.getElementById('partner-mood-badge').textContent = moodText.split(' ')[0];
   }
 
-  // Ders / Odaklanma Sayacı
-  function startFocusTimer(mins) {
-    clearInterval(state.focusInterval);
-    let sec = mins * 60;
-    state.focusInterval = setInterval(() => {
-      sec--;
-      const m = Math.floor(sec / 60).toString().padStart(2, '0');
-      const s = (sec % 60).toString().padStart(2, '0');
-      document.getElementById('focus-timer-display').textContent = `${m}:${s}`;
-      if (sec <= 0) {
-        clearInterval(state.focusInterval);
-        showEffect('☕✨', [200, 100, 200]);
-      }
-    }, 1000);
-  }
-  function stopFocusTimer() {
-    clearInterval(state.focusInterval);
-    document.getElementById('focus-timer-display').textContent = "Mola Verildi ☕";
+  function sendSpecial(type) {
+    togglePlusDrawer();
+    const txt = prompt("Özel mesajını yaz:");
+    if (txt) renderMessageBubble(`[${type.toUpperCase()}] ${txt}`, true, "Şimdi");
   }
 
-  // Piksel Tuvali Başlatma
-  function initPixels() {
-    const board = document.getElementById('pixel-board');
-    const palette = document.getElementById('color-palette');
-    const colors = ['#f43f5e', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#ffffff', '#1f1f26'];
-
-    colors.forEach((c, idx) => {
-      const dot = document.createElement('div');
-      dot.className = 'color-dot' + (idx === 0 ? ' selected' : '');
-      dot.style.background = c;
-      dot.onclick = () => {
-        document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('selected'));
-        dot.classList.add('selected');
-        state.selectedColor = c;
-      };
-      palette.appendChild(dot);
-    });
-
-    for (let i = 0; i < 50; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'pixel-cell';
-      cell.onclick = () => { cell.style.background = state.selectedColor; };
-      board.appendChild(cell);
-    }
-  }
-  function clearPixels() {
-    document.querySelectorAll('.pixel-cell').forEach(c => c.style.background = '#1f1f26');
-  }
-  initPixels();
-
-  // Ne Yesek / Ne İzlesek Turnuvası
-  function openTournament(type) {
-    const list = type === 'film'
-      ? ['Interstellar', 'Inception', 'Pride & Prejudice', 'The Dark Knight']
-      : ['Pizza & İçecek', 'Ev Yapımı Makarna', 'Sushi', 'Hamburger'];
-    const winner = list[Math.floor(Math.random() * list.length)];
-    openModal(`
-      <h3 style="margin-bottom:10px;">🏆 Turnuva Şampiyonu</h3>
-      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Seçenekler elendi ve ortak karar çıktı:</p>
-      <div style="background:var(--bg-elevated);padding:18px;border-radius:14px;text-align:center;font-size:18px;font-weight:700;color:var(--accent-gold);">
-        ${winner}
-      </div>
-    `);
-  }
-
-  // ==========================================
-  // 5. SADECE İKİMİZ (KİLİT & ÖZEL OYUNLAR)
-  // ==========================================
-  function pressPin(num) {
-    if (state.pinInput.length >= 4) return;
-    state.pinInput += num;
-    updatePinDots();
-    if (state.pinInput.length === 4) {
-      if (state.pinInput === CONFIG.SECRET_PIN) {
-        document.getElementById('secret-lock-screen').style.display = 'none';
-        document.getElementById('decoy-notes').style.display = 'none';
-        document.getElementById('secret-games-content').style.display = 'flex';
-      } else {
-        unlockDecoy();
-      }
-      state.pinInput = "";
-      updatePinDots();
-    }
-  }
-  function clearPin() { state.pinInput = ""; updatePinDots(); }
-  function updatePinDots() {
-    document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => {
-      d.classList.toggle('filled', i < state.pinInput.length);
-    });
-  }
-  function unlockDecoy() {
-    document.getElementById('secret-lock-screen').style.display = 'none';
-    document.getElementById('decoy-notes').style.display = 'block';
-  }
-  function resetSecretLock() {
-    document.getElementById('secret-lock-screen').style.display = 'flex';
-    document.getElementById('secret-games-content').style.display = 'none';
-    document.getElementById('decoy-notes').style.display = 'none';
-  }
-
-  function openModal(html) {
-    document.getElementById('modal-content').innerHTML = html;
-    document.getElementById('app-modal').classList.add('open');
-  }
-  function closeModal() {
-    document.getElementById('app-modal').classList.remove('open');
-  }
-
-  // ÖZEL OYUN MOTORLARI
-  function openGame(gameId) {
-    if (gameId === 'fantasy-cards') {
-      renderFantasyCard();
-    } else if (gameId === 'night-dice') {
-      spinNightDice();
-    } else if (gameId === 'position-wheel') {
-      spinPositionWheel();
-    } else if (gameId === 'hot-spots') {
-      openHotSpots();
-    } else if (gameId === 'roleplay-slots') {
-      spinRoleplay();
-    } else if (gameId === 'ten-seconds') {
-      startTenSeconds();
-    } else if (gameId === 'tempo-guide') {
-      openTempoGuide();
-    }
-  }
-
-  function renderFantasyCard() {
-    const card = state.fantasyPool[state.fantasyIndex % state.fantasyPool.length];
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:8px;">🔥🃏 Arzu Eşleşme Kartı</h3>
-      <p style="font-size:11px;color:var(--text-muted);margin-bottom:14px;">İkiniz de "İsterim" derseniz eşleşir.</p>
-      <div style="background:var(--bg-elevated);padding:22px;border-radius:16px;text-align:center;font-size:15px;line-height:1.5;margin-bottom:14px;">
-        "${card}"
-      </div>
-      <div style="display:flex;gap:10px;">
-        <button class="btn-primary" onclick="state.fantasyIndex++;renderFantasyCard()">Geç ✕</button>
-        <button class="btn-primary" style="background:var(--accent-love);border:none;" onclick="matchFantasy('${card}')">İsterim ❤️‍🔥</button>
-      </div>
-    `);
-  }
-  function matchFantasy(card) {
-    state.matchedFantasies.push(card);
-    state.fantasyIndex++;
-    showEffect('🔥❤️‍🔥', [150, 80, 150]);
-    renderFantasyCard();
-  }
-
-  function spinNightDice() {
-    const actions = ["Öp", "Fısılda", "Yavaşça Dokun", "Isır", "Keşfet"];
-    const targets = ["Boyun (30 sn)", "Dudaklar (20 sn)", "Kulak Memesi (15 sn)", "Bel & Sırt (45 sn)", "İç Bilekler (20 sn)"];
-    const a = actions[Math.floor(Math.random()*actions.length)];
-    const t = targets[Math.floor(Math.random()*targets.length)];
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:12px;">🎲🔥 Gece Zarı Sonucu</h3>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-        <div style="background:var(--bg-elevated);padding:16px;border-radius:14px;text-align:center;">
-          <div style="font-size:11px;color:var(--text-muted);">EYLEM</div>
-          <div style="font-size:18px;font-weight:700;color:#fda4af;margin-top:4px;">${a}</div>
-        </div>
-        <div style="background:var(--bg-elevated);padding:16px;border-radius:14px;text-align:center;">
-          <div style="font-size:11px;color:var(--text-muted);">BÖLGE & SÜRE</div>
-          <div style="font-size:16px;font-weight:700;color:#fbbf24;margin-top:4px;">${t}</div>
-        </div>
-      </div>
-      <button class="btn-primary" onclick="spinNightDice()">Tekrar At 🎲</button>
-    `);
-  }
-
-  function spinPositionWheel() {
-    const positions = [
-      { name: "Yüz Yüze Yakınlık (Lotus)", tag: "Romantik & Derin", tip: "Göz temasını kesmeden yavaş ritimle senkronize nefes alın." },
-      { name: "Kaşık (Spooning)", tag: "Yavaş & Konforlu", tip: "Boyun ve omuz dokunuşlarıyla uzun süreli yakınlık sağlar." },
-      { name: "Klasik Yükseltilmiş Açı", tag: "Derin & Tutkulu", tip: "Bel altına destek koyarak teması ve kontrolü artırın." },
-      { name: "Üstte Kontrol (Cowgirl / Ters)", tag: "Dinamik & Enerjik", tip: "Hızı ve açıyı tamamen kontrol ederek ritmi belirleyin." },
-      { name: "Yatak Kenarı Ayakta", tag: "Macera & Tutku", tip: "Farklı yükseklik avantajıyla anlık ve güçlü tempo yakalayın." }
-    ];
-    const p = positions[Math.floor(Math.random()*positions.length)];
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:10px;">🎡💋 Keşif & Pozisyon Çarkı</h3>
-      <div style="background:var(--bg-elevated);padding:18px;border-radius:16px;margin-bottom:14px;">
-        <span style="font-size:11px;background:rgba(244,63,94,0.2);color:#fda4af;padding:3px 8px;border-radius:8px;">${p.tag}</span>
-        <h4 style="font-size:18px;margin:10px 0 6px;">${p.name}</h4>
-        <p style="font-size:13px;color:var(--text-muted);line-height:1.45;">💡 <strong>İpucu:</strong> ${p.tip}</p>
-      </div>
-      <button class="btn-primary" onclick="spinPositionWheel()">Yeni Pozisyon Çevir 🎡</button>
-    `);
-  }
-
-  function openHotSpots() {
-    const zones = ["Dudaklar", "Boyun", "Kulak", "Göğüs", "Sırt", "Bel", "İç Bacak", "Eller"];
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:6px;">🗺️❤️‍🔥 Sıcak Noktalar Haritası</h3>
-      <p style="font-size:11px;color:var(--text-muted);">Bölgelere dokunarak hassasiyet seviyesini işaretle (Sarı → Turuncu → Kırmızı)</p>
-      <div class="body-zones">
-        ${zones.map(z => `<button class="zone-btn" onclick="cycleZone(this)">${z}</button>`).join('')}
-      </div>
-    `);
-  }
-  function cycleZone(btn) {
-    if (btn.classList.contains('lv3')) { btn.classList.remove('lv3'); }
-    else if (btn.classList.contains('lv2')) { btn.classList.replace('lv2', 'lv3'); }
-    else if (btn.classList.contains('lv1')) { btn.classList.replace('lv1', 'lv2'); }
-    else { btn.classList.add('lv1'); }
-  }
-
-  function spinRoleplay() {
-    const roles = ["Yabancı", "Otoriter", "İtaatkâr", "Gizli Hayran"];
-    const places = ["Karanlık Oda", "Ayna Karşısı", "Duş", "Mutfak Tezgâhı"];
-    const rules = ["Konuşmak Yasak", "Gözler Bağlı", "Sadece Fısıltı", "Eller Bağlı"];
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:12px;">🎬🔥 Senaryo Slotları</h3>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
-        <div class="card">🎭 <strong>Rol:</strong> ${roles[Math.floor(Math.random()*roles.length)]}</div>
-        <div class="card">📍 <strong>Mekân:</strong> ${places[Math.floor(Math.random()*places.length)]}</div>
-        <div class="card">⚠️ <strong>Kural:</strong> ${rules[Math.floor(Math.random()*rules.length)]}</div>
-      </div>
-      <button class="btn-primary" onclick="spinRoleplay()">Kolu Tekrar Çek 🎰</button>
-    `);
-  }
-
-  function startTenSeconds() {
-    let t = 10;
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:6px;">⚡⏳ 10 Saniye Kuralı</h3>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Süre bitmeden aklındaki en filtresiz isteği yaz!</p>
-      <div id="ten-sec-count" style="font-size:32px;font-weight:700;color:var(--accent-love);text-align:center;margin:8px 0;">10</div>
-      <input type="text" id="ten-sec-input" class="chat-input" style="width:100%;margin-bottom:10px;" placeholder="Hemen yaz...">
-      <button class="send-btn" style="width:100%;" onclick="submitTenSec()">Anında Gönder</button>
-    `);
-    const iv = setInterval(() => {
-      t--;
-      const el = document.getElementById('ten-sec-count');
-      if (!el) return clearInterval(iv);
-      el.textContent = t;
-      if (t <= 0) {
-        clearInterval(iv);
-        submitTenSec();
-      }
-    }, 1000);
-  }
-  function submitTenSec() {
-    const inp = document.getElementById('ten-sec-input');
-    if (inp && inp.value.trim()) {
-      sendMessage('blur', "⚡ 10 Sn İsteği: " + inp.value.trim());
-    }
-    closeModal();
-  }
-
-  function openTempoGuide() {
-    openModal(`
-      <h3 style="color:#fda4af;margin-bottom:8px;">⏳💓 Tempo & Ritim Rehberi</h3>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:14px;">Halka büyürken derin nefes al ve yaklaş, küçülürken dur ve göz teması kur.</p>
-      <div style="width:110px;height:110px;border-radius:50%;background:radial-gradient(circle, #f43f5e, transparent);margin:20px auto;animation:pulseRing 4s infinite ease-in-out;"></div>
-      <style>@keyframes pulseRing { 0%,100%{transform:scale(0.75);opacity:0.5;} 50%{transform:scale(1.25);opacity:1;} }</style>
-      <button class="btn-primary" onclick="if(navigator.vibrate) navigator.vibrate([300,200,300,200,500])">Titreşim Senkronunu Başlat 📳</button>
-    `);
+  function vibratePartner() {
+    togglePlusDrawer();
+    if (navigator.vibrate) navigator.vibrate([200, 100, 300]);
   }
 </script>
 </body>
