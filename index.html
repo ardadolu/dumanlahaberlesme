@@ -9,11 +9,13 @@
 <title>Dumanla Haberleşme</title>
 <script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-app-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-auth-compat.js"></script>
 <script>
   // Yedek: jsDelivr yüklenemezse Google'ın kendi adresinden dene
-  if (typeof firebase === 'undefined' || !firebase.database) {
+  if (typeof firebase === 'undefined' || !firebase.database || !firebase.auth) {
     document.write('<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"><\/script>' +
-                   '<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"><\/script>');
+                   '<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"><\/script>' +
+                   '<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"><\/script>');
   }
 </script>
 <style>
@@ -215,6 +217,22 @@ textarea{resize:none}
 .blurc{cursor:pointer}
 .blur-txt{filter:blur(7px);transition:filter .35s}
 .blurc.open .blur-txt{filter:none}
+.bw{touch-action:pan-y}
+.mrow.swiping .msg::before{content:'↩️';position:absolute;margin-left:-34px;align-self:center;font-size:16px;opacity:.8}
+.msg{position:relative}
+.bubble.typing{display:flex;gap:4px;align-items:center;padding:13px 16px}
+.bubble.typing i{width:7px;height:7px;border-radius:50%;background:#9a9a9f;animation:tdot 1.2s infinite}
+.bubble.typing i:nth-child(2){animation-delay:.15s}.bubble.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.typing-txt{color:#7cc0ff;font-weight:600}
+.callb{display:flex;align-items:center;gap:12px;cursor:pointer;min-width:200px}
+.callb .ci{width:38px;height:38px;border-radius:50%;background:#262628;display:grid;place-items:center;font-size:18px}
+.callb b{display:block;font-size:14px}.callb small{color:var(--mut);font-size:12px}
+.callb.missed b{color:#ff6b81}
+.danger-txt{color:#ff6b81}
+.rx{cursor:pointer}
+.rx-row{display:flex!important;align-items:center;gap:12px}
+.rx-row span{flex:1}.rx-row b{font-size:24px}
 .seen{align-self:flex-end;font-size:11px;color:var(--mut);margin:3px 8px 0;min-height:14px}
 .reply-bar,.rec-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#0d0d0f;border-top:1px solid var(--line);font-size:13px}
 .reply-bar div{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -265,6 +283,72 @@ textarea{resize:none}
 .fall{position:fixed;top:-40px;z-index:86;pointer-events:none;font-size:24px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 
+/* voice room */
+.voice-card{background:linear-gradient(160deg,#10131f,#0e0e10);border-color:#232a44}
+.vc-members{display:flex;gap:16px;margin:4px 0 14px;min-height:74px;align-items:center}
+.vc-m{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;color:#ddd;position:relative}
+.vc-av{border-radius:50%;padding:3px;border:3px solid transparent;transition:border-color .12s,box-shadow .12s}
+.vc-av.speaking{border-color:#2ecc71;box-shadow:0 0 14px #2ecc7188}
+.vc-mute{position:absolute;top:36px;right:-2px;background:#000;border-radius:50%;font-size:12px;width:20px;height:20px;display:grid;place-items:center}
+.vc-empty{color:var(--mut);font-size:13px}
+.vc-btns{display:flex;gap:10px}
+.btn.green{background:#23a55a}
+.voice-bar{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:8px;background:#17301f;border:1px solid #23a55a;border-radius:22px;padding:6px 6px 6px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.6);max-width:92vw}
+.voice-bar button{width:32px;height:32px;border-radius:50%;background:#0006;font-size:15px}
+.voice-bar .vb-dot{width:8px;height:8px;border-radius:50%;background:#2ecc71}
+/* call */
+.call-screen{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 30%,#2a1a3a,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(60px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.call-screen.hidden{display:none}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+#localVideo{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:110px;height:160px;object-fit:cover;border-radius:16px;border:2px solid #fff3;display:none;transform:scaleX(-1);z-index:2;background:#111}
+.call-screen.video.live #remoteVideo,.call-screen.video.cam #localVideo{display:block}
+.call-screen.video.live .call-info{position:absolute;top:calc(20px + env(safe-area-inset-top));left:16px;align-items:flex-start;z-index:2}
+.call-screen.video.live .call-info #callAv{display:none}
+.call-info{display:flex;flex-direction:column;align-items:center;gap:10px;z-index:1;text-shadow:0 1px 6px #000}
+.call-info b{font-size:26px}
+.call-info span{color:#ddd;font-size:15px;font-variant-numeric:tabular-nums}
+.call-info .av{animation:beat 1.6s infinite}
+.call-screen.live .call-info .av{animation:none}
+.call-actions{display:flex;gap:18px;z-index:2}
+.call-actions button{width:64px;height:64px;border-radius:50%;background:#ffffff22;backdrop-filter:blur(10px);font-size:26px;display:grid;place-items:center}
+.call-actions button.off{background:#fff;color:#000}
+.call-actions .end{background:#ff3b30}
+.call-actions .acc{background:#34c759}
+/* plant */
+.plant-wrap{position:relative;height:200px;display:flex;justify-content:center}
+.plant-svg{height:200px;width:auto}
+.plant-svg .sway{transform-origin:100px 160px;transform-box:view-box;animation:sway 4s ease-in-out infinite}
+.plant-svg.wilt .sway{animation:none}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.plant-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.plant-fx span{position:absolute;top:-10px;font-size:20px;animation:drop 1.2s ease-in forwards}
+@keyframes drop{to{transform:translateY(150px);opacity:0}}
+.plant-fx span.up{top:auto;bottom:60px;animation:rise 1.4s ease-out forwards}
+@keyframes rise{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+.plant-meta{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 6px;font-size:14px}
+.pbar{height:8px;border-radius:5px;background:#262628;overflow:hidden;margin-bottom:6px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#43a047,#9be15d);border-radius:5px;transition:width .6s}
+.plant-log{font-size:12px;color:var(--mut);margin-top:10px;display:flex;flex-direction:column;gap:3px}
+.mini-btn{font-size:13px;color:var(--mut);padding:4px 8px;border-radius:8px;background:#1c1c1e}
+.act-btn small{display:block;font-size:10.5px;font-weight:500;opacity:.75}
+.act-btn{flex-direction:column;gap:1px}
+/* special days */
+.sd-hero{text-align:center;padding:6px 0 12px}
+.sd-hero .num{font-size:46px;font-weight:800;letter-spacing:-2px;background:var(--ig);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+.sd-hero small{color:var(--mut);font-size:12px}
+.sd-today{background:linear-gradient(135deg,#d6297644,#962fbf44);border-radius:14px;padding:12px;text-align:center;font-weight:700;margin-bottom:10px;animation:pop .5s}
+.sd-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.sd-row .e{width:38px;height:38px;border-radius:12px;background:#1c1c1e;display:grid;place-items:center;font-size:20px;flex:none}
+.sd-row div{flex:1;min-width:0}
+.sd-row b{display:block;font-size:14px}
+.sd-row small{color:var(--mut);font-size:12px}
+.sd-row .d{flex:none;text-align:right;font-weight:800;font-size:16px}
+.sd-row .d small{display:block;font-weight:500}
+.sd-edit label{font-size:12px;color:var(--mut);margin:4px 0 -4px}
+.sd-custom{display:flex;align-items:center;gap:8px;background:#1c1c1e;border-radius:12px;padding:8px 10px;font-size:14px}
+.sd-custom span{flex:1}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.chk input{width:auto}
 /* chess */
 .status-pill{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:14px;background:var(--s2);font-weight:700;margin-bottom:12px;text-align:center}
 .status-pill.mine{background:linear-gradient(135deg,#1d4f86,#3797f0);}
@@ -419,6 +503,7 @@ textarea{resize:none}
       <div class="notes-bar" id="notesBar"></div>
       <div class="section-title">Mesajlar</div>
       <div class="chat-row" id="chatRow"></div>
+      <div class="card voice-card" id="voiceCard"></div>
       <div class="section-title">Ortak Oyun Merkezi</div>
       <div class="games-grid">
         <button class="game-tile" data-game="chess"><span class="gi">♟️</span><b>Canlı Satranç</b><small>Tam kurallı · canlı</small></button>
@@ -428,6 +513,8 @@ textarea{resize:none}
         <button class="game-tile wide" data-game="tod"><span class="gi">🎲</span><div><b>Doğruluk mu Cesaret mi?</b><br><small>Romantik, eğlenceli ve derin çark</small></div></button>
       </div>
       <div class="section-title">Ortak Yaşam</div>
+      <div class="card" id="specialCard"></div>
+      <div class="card" id="plantCard"></div>
       <div class="card" id="distCard"></div>
       <div class="card" id="moodCard"></div>
       <button class="secret-btn" id="secretBtn"><span class="si">🔒</span><div><b>Sadece İkimiz</b><small>Kilitli özel alan</small></div><span class="arr">›</span></button>
@@ -440,6 +527,8 @@ textarea{resize:none}
       <button class="icon-btn" id="chatBack" aria-label="Geri">←</button>
       <div class="chat-av" id="chatAv"></div>
       <div class="who"><b id="chatName"></b><small id="chatSub"></small></div>
+      <button class="icon-btn" id="callAudioBtn" aria-label="Sesli ara">📞</button>
+      <button class="icon-btn" id="callVideoBtn" aria-label="Görüntülü ara">📹</button>
       <button class="icon-btn heart-btn" id="heartBtn" aria-label="Kalp ritmi gönder">💓</button>
     </header>
     <div id="msgList" class="msg-list"></div>
@@ -478,11 +567,20 @@ textarea{resize:none}
 <div id="toast"></div>
 <div id="lightbox"><img alt=""></div>
 <div id="signalFx"><div class="big"></div><p></p></div>
+<div id="callScreen" class="call-screen hidden">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div class="call-info" id="callInfo"><div id="callAv"></div><b id="callName"></b><span id="callStatus"></span></div>
+  <div class="call-actions" id="callActions"></div>
+</div>
+<audio id="remoteAudio" autoplay playsinline></audio>
+<audio id="voiceAudio" autoplay playsinline></audio>
+<div id="voiceBar" class="voice-bar hidden"></div>
 <input type="file" id="fileInput" accept="image/*" hidden>
 
 <script>
 'use strict';
-if (typeof firebase === 'undefined' || !firebase.database) {
+if (typeof firebase === 'undefined' || !firebase.database || !firebase.auth) {
   document.getElementById('lerr').textContent = 'Firebase yüklenemedi. İnternet bağlantını kontrol et veya sayfayı tarayıcıda aç.';
   throw new Error('Firebase kütüphanesi yüklenemedi');
 }
@@ -500,6 +598,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+const auth = firebase.auth();
 // Tüm veriler bu odanın içinde tutulur (Firebase kuralları yalnızca bu yola izin veriyor)
 const ROOM = 'arda_yagmur_gizli_oda_749182';
 const R = (p = '') => {
@@ -513,8 +612,8 @@ const UPLOAD_PRESET = 'sohbet_yukleme';
 const TENOR_KEY = firebaseConfig.apiKey; // Tenor API, bu Google Cloud projesinde etkinse GIF araması çalışır
 
 const USERS = {
-  arda:   { pass:'yagmurum', name:'Arda',   city:'İzmir',     lat:38.4237, lng:27.1428, sky:'☀️' },
-  yagmur: { pass:'ardam',    name:'Yağmur', city:'Kırıkkale', lat:39.8468, lng:33.5153, sky:'🌙' }
+  arda:   { email:'arda@dumanla.app',   name:'Arda',   city:'İzmir',     lat:38.4237, lng:27.1428, sky:'☀️' },
+  yagmur: { email:'yagmur@dumanla.app', name:'Yağmur', city:'Kırıkkale', lat:39.8468, lng:33.5153, sky:'🌙' }
 };
 let ME = null, PARTNER = null, OFFSET = 0, CHAT_OPEN = false, PRIVATE_OPEN = false;
 const SID = Math.random().toString(36).slice(2);
@@ -529,6 +628,7 @@ const trLower = s => String(s || '').toLocaleLowerCase('tr-TR');
 const norm = s => trLower(s).replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]/g,'');
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const pad = n => String(n).padStart(2, '0');
+const GEN = { arda:"Arda'nın", yagmur:"Yağmur'un" }, DAT = { arda:"Arda'ya", yagmur:"Yağmur'a" };
 const nameOf = u => USERS[u] ? USERS[u].name : (u || '?');
 const rid = () => Math.random().toString(36).slice(2, 10);
 function fmtTime(ts){ const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
@@ -591,9 +691,9 @@ $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeS
 
 let pageCleanups = [], currentBack = null;
 function cleanupPage(){ pageCleanups.forEach(f => { try { f(); } catch(e){} }); pageCleanups = []; }
-function showView(id){ $$('.view').forEach(v => v.classList.toggle('active', v.id === id)); }
+function showView(id){ $$('.view').forEach(v => v.classList.toggle('active', v.id === id)); if (typeof renderVoiceBar === 'function' && ME) renderVoiceBar(); }
 function goHub(){
-  cleanupPage(); closeSheet(); stopRec(false);
+  cleanupPage(); closeSheet(); stopRec(false); setTyping(false);
   CHAT_OPEN = false; PRIVATE_OPEN = false; currentBack = null;
   $('#drawer').classList.remove('open'); $('#plusBtn').classList.remove('open');
   showView('hub'); renderHubAll();
@@ -616,25 +716,33 @@ window.addEventListener('popstate', () => {
 /* =========================================================
    2. GİRİŞ
    ========================================================= */
-$('#loginForm').addEventListener('submit', e => {
+// Şifreler kodda DEĞİL: Firebase Authentication'da tutulur.
+function userFromEmail(email){ email = String(email || '').toLowerCase(); return Object.keys(USERS).find(k => USERS[k].email === email) || null; }
+$('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const u = norm($('#lu').value), p = $('#lp').value;
-  if (USERS[u] && USERS[u].pass === p) {
-    try { localStorage.setItem('dh_user', u); } catch(e){}
-    $('#lerr').textContent = '';
-    startApp(u);
-  } else {
-    $('#lerr').textContent = 'Kullanıcı adı veya şifre hatalı.';
+  const raw = $('#lu').value.trim(), p = $('#lp').value;
+  const u = norm(raw);
+  const email = raw.includes('@') ? raw.toLowerCase() : (USERS[u] ? USERS[u].email : '');
+  const btn = $('#loginForm button'); btn.disabled = true; $('#lerr').textContent = '';
+  try {
+    if (!email) throw new Error('x');
+    await auth.signInWithEmailAndPassword(email, p);
+  } catch(err) {
+    $('#lerr').textContent = (err && err.code === 'auth/too-many-requests') ? 'Çok fazla deneme. Biraz sonra tekrar dene.' : (err && err.code === 'auth/network-request-failed') ? 'Bağlantı hatası.' : 'Kullanıcı adı veya şifre hatalı.';
     const f = $('#loginForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
   }
+  btn.disabled = false;
 });
-$('#logoutBtn').addEventListener('click', () => {
-  try { R('presence/' + ME).update({ online:false, lastSeen:TS }); } catch(e){}
-  try { localStorage.removeItem('dh_user'); } catch(e){}
-  setTimeout(() => location.reload(), 250);
+$('#logoutBtn').addEventListener('click', async () => {
+  try { leaveVoice(); endCall(true); } catch(e){}
+  try { await R('presence/' + ME).update({ online:false, lastSeen:TS }); } catch(e){}
+  try { await auth.signOut(); } catch(e){}
+  location.reload();
 });
 
+let APP_STARTED = false;
 function startApp(u){
+  if (APP_STARTED) return; APP_STARTED = true;
   ME = u; PARTNER = (u === 'arda') ? 'yagmur' : 'arda';
   $('#hubWho').textContent = USERS[ME].sky + ' ' + USERS[ME].name + ' · ' + USERS[ME].city;
   showView('hub');
@@ -669,6 +777,12 @@ function diffKeys(a, b){ const ks = new Set([...Object.keys(a || {}), ...Object.
 
 function listenShared(){
   R('notes').on('value', s => { S.notes = s.val() || {}; renderNotes(); });
+  R('typing/' + PARTNER).on('value', s => { S.typing = s.val() || 0; renderTyping(); });
+  R('plant').on('value', s => { S.plant = s.val(); renderPlant(); });
+  R('special').on('value', s => { S.special = s.val() || {}; renderSpecial(); });
+  R('config').on('value', s => { S.config = s.val() || {}; });
+  R('voice/members').on('value', s => onVoiceMembers(s.val()));
+  R('call').on('value', s => onCallData(s.val()));
   R('reads').on('value', s => { S.reads = s.val() || {}; renderChatRow(); updateSeen(); });
   R('reactions').on('value', s => {
     const old = S.reactions; S.reactions = s.val() || {};
@@ -709,8 +823,13 @@ function playSignal(v){
   setTimeout(() => fx.classList.remove('show'), 3200);
 }
 
+let tickN = 0;
 function tick(){
+  tickN++;
   updateFocusUI();
+  renderTyping();
+  if (CALL && CALL.state === 'active') updateCallUI();
+  if (tickN % 30 === 0 && $('#hub').classList.contains('active')) { renderPlant(); if (tickN % 600 === 0) renderSpecial(); }
   if (CHAT_OPEN) Object.keys(GHOST_REVEAL).forEach(k => { rerenderRow(k); if (now() > GHOST_REVEAL[k] + 1500) delete GHOST_REVEAL[k]; });
 }
 
@@ -718,7 +837,7 @@ function tick(){
    4. MESAJLAR – ESKİ GEÇMİŞİ BULMA VE YÜKLEME
    ========================================================= */
 const MSG_KEYS = ['text','message','msg','content','body','sender','from','user','author','username','imageUrl','image','img','photo','photoUrl','gifUrl','gif','audioUrl','audio'];
-const RESERVED = ['notes','presence','games','reads','reactions','ghostSeen','signals','locations','meet','mood','focus','decisions','private'];
+const RESERVED = ['notes','presence','games','reads','reactions','ghostSeen','signals','locations','meet','mood','focus','decisions','private','typing','call','callsig','voice','plant','special','config'];
 const CANDIDATES = ['messages','sohbet','mesajlar','chats','chat','mesaj'];
 let MSG_REF = null, MSGS = [], MSG_MAP = new Map(), MSG_LOADED = false, insertIdx = 0;
 const SCHEMA = { text:'text', sender:'sender', time:'timestamp', senderVal:{} };
@@ -789,7 +908,9 @@ function normMsg(key, v){
     type: v.type || 'text',
     replyTo: (v.replyTo && typeof v.replyTo === 'object') ? v.replyTo : null,
     ghost: !!v.ghost, ghostSecs: +v.ghostSecs || 10,
-    puzzle: !!v.puzzle, blur: !!v.blur, tag: v.tag || null
+    puzzle: !!v.puzzle, blur: !!v.blur, tag: v.tag || null,
+    edited: !!v.edited,
+    callType: v.callType || null, callDur: +v.callDur || 0, callMissed: !!v.callMissed
   };
 }
 
@@ -814,10 +935,23 @@ async function initMessages(){
   MSG_REF = R(path);
   MSG_REF.on('child_added', s => onMsg(s));
   MSG_REF.on('child_changed', s => onMsg(s));
+  MSG_REF.on('child_removed', s => onMsgRemoved(s.key));
   MSG_REF.once('value').then(() => {
     MSG_LOADED = true; sortMsgs(); renderChatRow();
     if (CHAT_OPEN) { renderChat(true); markRead(); }
   }).catch(e => { console.error(e); toast('Mesajlar okunamadı: ' + e.message, 5000); });
+}
+function onMsgRemoved(key){
+  if (!MSG_MAP.has(key)) return;
+  MSG_MAP.delete(key);
+  const i = MSGS.findIndex(x => x.key === key); if (i < 0) return;
+  MSGS.splice(i, 1);
+  if (CHAT_OPEN) {
+    const el = $('#msgList').querySelector(`.mrow[data-key="${CSS.escape(key)}"]`); if (el) el.remove();
+    if (MSGS[i]) rerenderRow(MSGS[i].key);
+    updateSeen();
+  }
+  renderChatRow();
 }
 function sortMsgs(){ MSGS.sort((a, b) => (a.ts - b.ts) || (a._i - b._i)); }
 function onMsg(s){
@@ -844,6 +978,7 @@ function onMsg(s){
   }
 }
 function previewText(m){
+  if (m.callType) return (m.callMissed ? 'Cevapsız ' : '') + (m.callType === 'video' ? (m.callMissed ? 'görüntülü arama' : '📹 Görüntülü arama') : (m.callMissed ? 'sesli arama' : '📞 Sesli arama'));
   if (m.ghost) return '👻 Hayalet mesaj';
   if (m.puzzle) return '🧩 Yapboz mesaj';
   if (m.blur) return m.tag === '10sn' ? '⚡ 10 saniye kartı' : '👁️‍🗨️ Bulanık kart';
@@ -854,7 +989,7 @@ function previewText(m){
 }
 
 let REPLY = null;
-function sendMsg(fields){
+function sendMsg(fields, opt = {}){
   if (!MSG_REF) { toast('Bağlantı kuruluyor, birazdan tekrar dene'); return; }
   const text = fields.text || '';
   const senderVal = SCHEMA.senderVal[ME] || ME;
@@ -862,7 +997,7 @@ function sendMsg(fields){
   if (SCHEMA.text !== 'text') o[SCHEMA.text] = text;
   if (SCHEMA.sender !== 'sender') o[SCHEMA.sender] = senderVal;
   if (SCHEMA.time !== 'timestamp') o[SCHEMA.time] = TS;
-  if (REPLY) { o.replyTo = REPLY; clearReply(); }
+  if (REPLY && !opt.noReply) { o.replyTo = REPLY; clearReply(); }
   Object.keys(o).forEach(k => (o[k] === undefined || o[k] === null) && delete o[k]);
   MSG_REF.push(o).catch(e => toast('Gönderilemedi: ' + e.message));
 }
@@ -876,7 +1011,7 @@ function markRead(){
 /* =========================================================
    5. HUB ÇİZİMİ
    ========================================================= */
-function renderHubAll(){ renderNotes(); renderChatRow(); renderDist(); renderMood(); }
+function renderHubAll(){ renderNotes(); renderChatRow(); renderVoiceUI(); renderSpecial(); renderPlant(); renderDist(); renderMood(); }
 
 function renderNotes(){
   const el = $('#notesBar'); if (!el || !ME) return;
@@ -921,7 +1056,7 @@ function renderChatRow(){
   for (let i = MSGS.length - 1; i >= 0; i--) { const m = MSGS[i]; if (m.ts <= rd) break; if (m.sender !== ME) unread++; }
   const prev = last ? (last.sender === ME ? 'Sen: ' : '') + previewText(last) : 'Henüz mesaj yok — ilk mesajı gönder';
   el.innerHTML = av + `<div class="cr-mid"><div class="cr-name">${esc(nameOf(PARTNER))} <span class="city">· ${USERS[PARTNER].city}</span></div>
-    <div class="cr-prev ${unread ? 'unread' : ''}">${esc(prev)}</div>
+    <div class="cr-prev ${unread ? 'unread' : ''}">${partnerTyping() ? '<span class="typing-txt">yazıyor…</span>' : esc(prev)}</div>
     <div class="cr-sub">${p.online ? '<span class="on">● Çevrimiçi</span>' : esc(fmtSeen(p.lastSeen))}</div></div>
     <div class="cr-right"><div class="cr-time">${last ? fmtShort(last.ts) : ''}</div>
     <div class="cr-count ${unread ? 'new' : ''}">${unread ? (unread > 99 ? '99+' : unread) + ' yeni mesaj' : MSGS.length + ' mesaj'}</div></div>`;
@@ -1089,13 +1224,15 @@ function openChat(){
 }
 $('#chatBack').onclick = goHub;
 $('#heartBtn').onclick = () => sendSignal('heart');
+$('#callAudioBtn').onclick = () => startCall('audio');
+$('#callVideoBtn').onclick = () => startCall('video');
 
 function renderChatHeader(){
   if (!ME) return;
   const p = S.presence || {};
   $('#chatAv').innerHTML = avatar(PARTNER, 'sm') + (p.online ? '<i class="dot"></i>' : '');
   $('#chatName').textContent = nameOf(PARTNER);
-  $('#chatSub').textContent = USERS[PARTNER].city + ' · ' + (p.online ? 'Çevrimiçi' : fmtSeen(p.lastSeen));
+  $('#chatSub').innerHTML = partnerTyping() ? '<span class="typing-txt">yazıyor…</span>' : esc(USERS[PARTNER].city + ' · ' + (p.online ? 'Çevrimiçi' : fmtSeen(p.lastSeen)));
 }
 function renderChat(toBottom){
   const list = $('#msgList');
@@ -1108,9 +1245,9 @@ function renderChat(toBottom){
     : `<div class="chat-begin">${avatar(PARTNER, 'xl')}<b>${esc(nameOf(PARTNER))}</b><span class="mut small">Dumanla Haberleşme · ${USERS.arda.city} ☀️ ↔ 🌙 ${USERS.yagmur.city}</span></div>`;
   if (!MSGS.length) html += '<div class="chat-empty">İlk mesajı sen gönder ✨</div>';
   for (let i = renderFrom; i < MSGS.length; i++) html += rowHTML(MSGS[i], MSGS[i - 1], i === renderFrom);
-  html += '<div id="seenTag" class="seen"></div>';
+  html += '<div id="seenTag" class="seen"></div><div id="typingSlot"></div>';
   list.innerHTML = html;
-  updateSeen();
+  updateSeen(); renderTyping(true);
   list.scrollTop = toBottom ? list.scrollHeight : list.scrollHeight - distBottom;
 }
 $('#msgList').addEventListener('scroll', () => {
@@ -1144,13 +1281,18 @@ function rowHTML(m, prev, first){
   const sep = (!prev || first || dayKey(prev.ts) !== dayKey(m.ts)) ? `<div class="day-sep">${fmtDay(m.ts)}</div>` : '';
   const grouped = !sep && prev && prev.sender === m.sender && (m.ts - prev.ts < 120000);
   const rx = S.reactions[m.key] || {}; const rv = Object.values(rx);
-  const rxHTML = rv.length ? `<div class="rx">${[...new Set(rv)].map(esc).join('')}${rv.length > 1 ? '<b>' + rv.length + '</b>' : ''}</div>` : '';
+  const rxHTML = rv.length ? `<div class="rx" data-rx="1">${[...new Set(rv)].map(esc).join('')}${rv.length > 1 ? '<b>' + rv.length + '</b>' : ''}</div>` : '';
   const reply = m.replyTo ? `<div class="reply-quote" data-to="${esc(m.replyTo.key)}"><b>${m.replyTo.sender === ME ? 'Sen' : esc(nameOf(m.replyTo.sender))}</b>${esc(m.replyTo.text || '')}</div>` : '';
   const av = mine ? '' : `<div class="mav">${grouped ? '' : avatar(USERS[m.sender] ? m.sender : PARTNER, 'xs')}</div>`;
-  return `<div class="mrow ${mine ? 'me' : 'them'} ${grouped ? 'grp' : ''}" data-key="${esc(m.key)}">${sep}<div class="msg">${av}<div class="bw">${reply}${bodyHTML(m, mine)}${rxHTML}</div></div><div class="mtime">${fmtTime(m.ts)}</div></div>`;
+  return `<div class="mrow ${mine ? 'me' : 'them'} ${grouped ? 'grp' : ''}" data-key="${esc(m.key)}">${sep}<div class="msg">${av}<div class="bw">${reply}${bodyHTML(m, mine)}${rxHTML}</div></div><div class="mtime">${fmtTime(m.ts)}${m.edited ? ' · düzenlendi' : ''}</div></div>`;
 }
 function bodyHTML(m, mine){
   const t = m.text ? esc(m.text).replace(/\n/g, '<br>') : '';
+  if (m.callType) {
+    const v = m.callType === 'video';
+    const label = m.callMissed ? `Cevapsız ${v ? 'görüntülü' : 'sesli'} arama` : `${v ? 'Görüntülü' : 'Sesli'} arama`;
+    return `<div class="bubble special callb ${m.callMissed ? 'missed' : ''}" data-call="${v ? 'video' : 'audio'}"><span class="ci">${v ? '📹' : '📞'}</span><div><b>${label}</b><small>${m.callDur ? fmtDur(m.callDur) : 'Geri aramak için dokun'}</small></div></div>`;
+  }
   if (m.ghost) return ghostHTML(m, mine);
   if (m.puzzle) {
     const words = (m.text || '').split(/\s+/).filter(Boolean); const op = PZ_OPEN[m.key] || {};
@@ -1207,20 +1349,43 @@ msgList.addEventListener('click', e => {
   if (e.target.closest('[data-blur]') && m.sender !== ME) { BLUR_OPEN[key] = !BLUR_OPEN[key]; rerenderRow(key); return; }
   if (e.target.closest('[data-ghost]')) { revealGhost(m); return; }
   const rq = e.target.closest('.reply-quote'); if (rq) { scrollToMsg(rq.dataset.to); return; }
+  if (e.target.closest('[data-rx]')) { openReactors(key); return; }
+  const cb = e.target.closest('[data-call]'); if (cb) { startCall(cb.dataset.call); return; }
   if (!e.target.closest('.bw')) return;
   const t = Date.now();
   if (lastTap.key === key && t - lastTap.t < 320) { toggleReact(key, '❤️'); lastTap = {}; }
   else lastTap = { key, t };
 });
+let swipe = null;
 msgList.addEventListener('pointerdown', e => {
   const bw = e.target.closest('.bw'); if (!bw) return;
-  const key = bw.closest('.mrow').dataset.key;
+  const row = bw.closest('.mrow'), key = row.dataset.key;
   lpStart = { x:e.clientX, y:e.clientY }; lpFired = false;
+  swipe = { row, key, msg:$('.msg', row), dx:0, armed:false };
   clearTimeout(lpTimer);
-  lpTimer = setTimeout(() => { lpFired = true; openMsgActions(key); }, 480);
+  lpTimer = setTimeout(() => { lpFired = true; swipe = null; openMsgActions(key); }, 480);
 });
-msgList.addEventListener('pointermove', e => { if (lpStart && Math.hypot(e.clientX - lpStart.x, e.clientY - lpStart.y) > 10) clearTimeout(lpTimer); });
-['pointerup','pointercancel','pointerleave'].forEach(ev => msgList.addEventListener(ev, () => { clearTimeout(lpTimer); lpStart = null; }));
+msgList.addEventListener('pointermove', e => {
+  if (!lpStart) return;
+  const dx = e.clientX - lpStart.x, dy = e.clientY - lpStart.y;
+  if (Math.hypot(dx, dy) > 10) clearTimeout(lpTimer);
+  if (!swipe) return;
+  if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { resetSwipe(); return; }
+  if (dx > 8) {
+    swipe.dx = Math.min(dx, 90);
+    swipe.msg.style.transform = `translateX(${swipe.dx}px)`;
+    swipe.row.classList.add('swiping');
+    if (swipe.dx > 60 && !swipe.armed) { swipe.armed = true; vibrate(12); }
+  }
+});
+function resetSwipe(){
+  if (!swipe) return;
+  const sw = swipe; swipe = null;
+  sw.msg.style.transition = 'transform .2s'; sw.msg.style.transform = '';
+  setTimeout(() => { sw.msg.style.transition = ''; sw.row.classList.remove('swiping'); }, 220);
+  if (sw.armed) { lpFired = true; const m = MSG_MAP.get(sw.key); if (m) startReply(m); setTimeout(() => { lpFired = false; }, 50); }
+}
+['pointerup','pointercancel','pointerleave'].forEach(ev => msgList.addEventListener(ev, () => { clearTimeout(lpTimer); lpStart = null; resetSwipe(); }));
 msgList.addEventListener('contextmenu', e => { if (e.target.closest('.bw')) e.preventDefault(); });
 $('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('show'));
 
@@ -1229,21 +1394,54 @@ function openMsgActions(key){
   vibrate(20);
   const mineR = (S.reactions[key] || {})[ME];
   const canCopy = m.text && !m.ghost && !(m.blur && m.sender !== ME && !BLUR_OPEN[key]);
+  const mine = m.sender === ME;
+  const canEdit = mine && m.text && !m.ghost && !m.puzzle && !m.callType && !m.img && !m.gif && !m.audio;
   openSheet(`<div class="rx-pick">${['❤️','😂','😮','😢','🔥','👍','🥺'].map(e => `<button data-e="${e}" class="${mineR === e ? 'on' : ''}">${e}</button>`).join('')}</div>
-    <button class="sheet-item" data-a="reply">↩️ Yanıtla</button>${canCopy ? '<button class="sheet-item" data-a="copy">📋 Kopyala</button>' : ''}`, b => {
+    <div class="mut small center" style="margin:-2px 0 6px">${fmtDay(m.ts)} · ${fmtTime(m.ts)}</div>
+    <button class="sheet-item" data-a="reply">↩️ Yanıtla</button>
+    ${canCopy ? '<button class="sheet-item" data-a="copy">📋 Kopyala</button>' : ''}
+    ${canEdit ? '<button class="sheet-item" data-a="edit">✏️ Düzenle</button>' : ''}
+    ${mine ? '<button class="sheet-item danger-txt" data-a="del">🗑️ Herkesten Sil</button>' : ''}`, b => {
     b.onclick = e => {
       const em = e.target.closest('[data-e]'); if (em) { toggleReact(key, em.dataset.e); closeSheet(); return; }
       const a = e.target.closest('[data-a]'); if (!a) return;
-      if (a.dataset.a === 'reply') startReply(m);
-      if (a.dataset.a === 'copy' && navigator.clipboard) navigator.clipboard.writeText(m.text).then(() => toast('Kopyalandı'));
+      const act = a.dataset.a;
+      if (act === 'del') {
+        if (!a.dataset.armed) { a.dataset.armed = '1'; a.textContent = '🗑️ Emin misin? Silmek için tekrar dokun'; return; }
+        MSG_REF.child(key).remove().then(() => R('reactions/' + key).remove()).catch(err => toast('Silinemedi: ' + err.message));
+        closeSheet(); toast('Mesaj silindi'); return;
+      }
+      if (act === 'edit') { openEditSheet(m); return; }
+      if (act === 'reply') startReply(m);
+      if (act === 'copy' && navigator.clipboard) navigator.clipboard.writeText(m.text).then(() => toast('Kopyalandı'));
       closeSheet();
     };
   });
 }
+function openEditSheet(m){
+  openSheet(`<h3>✏️ Mesajı Düzenle</h3><div class="stack"><textarea id="eTxt" rows="4">${esc(m.text)}</textarea><button class="btn full" id="eSave">Kaydet</button></div>`, b => {
+    const ta = $('#eTxt', b); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    $('#eSave', b).onclick = () => {
+      const t = ta.value.trim(); if (!t) { toast('Boş bırakılamaz'); return; }
+      if (t === m.text) { closeSheet(); return; }
+      const u = { text:t, edited:true, editedAt:TS }; if (SCHEMA.text !== 'text') u[SCHEMA.text] = t;
+      MSG_REF.child(m.key).update(u).catch(err => toast('Düzenlenemedi: ' + err.message));
+      closeSheet();
+    };
+  });
+}
+function openReactors(key){
+  const rx = S.reactions[key] || {};
+  const rows = Object.entries(rx).map(([u, e]) => `<button class="sheet-item rx-row" data-u="${esc(u)}">${avatar(u, 'sm')}<span>${u === ME ? 'Sen' : esc(nameOf(u))}${u === ME ? '<small class="mut"> · kaldırmak için dokun</small>' : ''}</span><b>${esc(e)}</b></button>`).join('');
+  openSheet(`<h3>Tepkiler</h3>${rows || '<div class="mut center">Tepki yok</div>'}`, b => {
+    b.onclick = e => { const r = e.target.closest('[data-u]'); if (r && r.dataset.u === ME) { R(`reactions/${key}/${ME}`).remove(); closeSheet(); } };
+  });
+}
+function fmtDur(sec){ sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s2 = sec % 60; return (h ? h + ':' + pad(m) : m) + ':' + pad(s2); }
 function startReply(m){
   REPLY = { key:m.key, text:previewText(m).slice(0, 80), sender:m.sender };
   const bar = $('#replyBar');
-  bar.innerHTML = `<div>↩️ <b>${m.sender === ME ? 'Kendine' : esc(nameOf(m.sender)) + "'a"}</b> yanıt: <span class="mut">${esc(REPLY.text)}</span></div><button class="icon-btn" id="replyX" style="width:30px;height:30px;font-size:16px">✕</button>`;
+  bar.innerHTML = `<div>↩️ <b>${m.sender === ME ? 'Kendine' : esc(DAT[m.sender] || nameOf(m.sender))}</b> yanıt: <span class="mut">${esc(REPLY.text)}</span></div><button class="icon-btn" id="replyX" style="width:30px;height:30px;font-size:16px">✕</button>`;
   bar.classList.remove('hidden');
   $('#replyX').onclick = clearReply;
   $('#msgInput').focus();
@@ -1258,13 +1456,35 @@ function syncComposer(){
   const has = input.value.trim().length > 0;
   sendBtn.textContent = has ? 'Gönder' : '🎤';
 }
-input.addEventListener('input', syncComposer);
+input.addEventListener('input', () => { syncComposer(); setTyping(!!input.value.trim()); });
+let typingT = null, typingLastSet = 0;
+function setTyping(on){
+  if (!ME) return;
+  const r = R('typing/' + ME);
+  clearTimeout(typingT);
+  if (on) {
+    if (Date.now() - typingLastSet > 2500) { typingLastSet = Date.now(); r.set(TS); r.onDisconnect().remove(); }
+    typingT = setTimeout(() => setTyping(false), 4000);
+  } else if (typingLastSet) { typingLastSet = 0; r.remove(); }
+}
+const partnerTyping = () => !!S.typing && now() - S.typing < 7000;
+let typingShown = false;
+function renderTyping(force){
+  const on = partnerTyping();
+  if (on === typingShown && !force) return;
+  typingShown = on;
+  renderChatHeader(); renderChatRow();
+  const slot = $('#typingSlot'); if (!slot) return;
+  const list = $('#msgList'), near = list.scrollHeight - list.scrollTop - list.clientHeight < 160;
+  slot.innerHTML = on ? `<div class="mrow them"><div class="msg"><div class="mav">${avatar(PARTNER, 'xs')}</div><div class="bubble typing"><i></i><i></i><i></i></div></div></div>` : '';
+  if (on && near) list.scrollTop = list.scrollHeight;
+}
 input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !isTouch) { e.preventDefault(); sendText(); } });
 input.addEventListener('focus', () => { $('#drawer').classList.remove('open'); $('#plusBtn').classList.remove('open'); });
 function sendText(){
   const t = input.value.trim(); if (!t) return;
   sendMsg({ type:'text', text:t });
-  input.value = ''; syncComposer();
+  input.value = ''; syncComposer(); setTyping(false);
 }
 sendBtn.addEventListener('click', () => { if (input.value.trim()) sendText(); else startRec(); });
 $('#plusBtn').addEventListener('click', () => {
@@ -1886,6 +2106,12 @@ function openTOD(){
 /* =========================================================
    8. SADECE İKİMİZ (PIN)
    ========================================================= */
+// PIN'in kendisi kodda yok, yalnızca SHA-256 özeti var
+const PIN_HASH = '16897f1308b29c2789b68cf8a0062dbe4a5097d9f5232b71a881e39a143d86e3';
+async function sha256Hex(t){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 function openPin(){
   openPage('🔒 Sadece İkimiz', body => {
     let pin = '';
@@ -1900,7 +2126,7 @@ function openPin(){
       if (key === 'del') { pin = pin.slice(0, -1); dots(); return; }
       if (pin.length >= 4) return;
       pin += key; dots();
-      if (pin.length === 4) setTimeout(() => { if (pin === '2904') { PRIVATE_OPEN = true; openPrivateMenu(); } else openCamo(); }, 160);
+      if (pin.length === 4) setTimeout(async () => { if (await sha256Hex('dumanla-pin:' + pin) === PIN_HASH) { PRIVATE_OPEN = true; openPrivateMenu(); } else openCamo(); }, 160);
     };
   });
 }
@@ -2044,7 +2270,7 @@ const SPOTS = [
 const LV = [ { e:'', c:'#3a3a40', n:'—' }, { e:'🙂', c:'#3797f0', n:'Hoş' }, { e:'🔥', c:'#fb8c00', n:'Çok iyi' }, { e:'❤️‍🔥', c:'#d62976', n:'Favori' } ];
 function pHot(){
   privPage('🗺️❤️‍🔥 Sıcak Noktalar', (body, onClean) => {
-    body.innerHTML = `<div class="seg" id="hTab"><button data-u="${ME}" class="on">Benim Haritam</button><button data-u="${PARTNER}">${esc(nameOf(PARTNER))}'ın Haritası</button></div>
+    body.innerHTML = `<div class="seg" id="hTab"><button data-u="${ME}" class="on">Benim Haritam</button><button data-u="${PARTNER}">${esc(GEN[PARTNER])} Haritası</button></div>
       <div class="legend">${LV.slice(1).map(l => `<span>${l.e} ${l.n}</span>`).join('')}</div><div id="hSvg"></div><p class="mut small center" id="hHint"></p>`;
     const ref = R('private/hotspots'); let data = {}, view = ME;
     const cb = ref.on('value', s => { data = s.val() || {}; draw(); });
@@ -2170,12 +2396,468 @@ function pTempo(){
   });
 }
 
+
+/* =========================================================
+   10. ORTAK BİTKİ
+   ========================================================= */
+const PLANT_STAGES = [ {xp:0,n:'Tohum'}, {xp:30,n:'Filiz'}, {xp:100,n:'Fide'}, {xp:220,n:'Genç Bitki'}, {xp:400,n:'Tomurcuk'}, {xp:650,n:'Çiçek Açtı'}, {xp:1000,n:'Aşk Ağacı'} ];
+const WATER_CD = 8 * 3600e3, LOVE_CD = 12 * 3600e3;
+function plantStage(xp){ let i = 0; PLANT_STAGES.forEach((s, k) => { if (xp >= s.xp) i = k; }); return i; }
+function plantMood(p){ const h = (now() - ((p && (p.lastWater || p.born)) || now())) / 3600e3; return h < 30 ? 'happy' : h < 60 ? 'thirsty' : 'wilted'; }
+function fmtLeft(ms){ const m = Math.ceil(ms / 60000); return m >= 60 ? Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk' : m + ' dk'; }
+function leafPath(size){ return `M0 0 C ${size * .4} ${-size * .45}, ${size * .9} ${-size * .3}, ${size} 0 C ${size * .9} ${size * .3}, ${size * .4} ${size * .45}, 0 0 Z`; }
+function flower(x, y, r, col){
+  let o = ''; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; o += `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${(r * .85).toFixed(1)}" fill="${col}"/>`; }
+  return o + `<circle cx="${x}" cy="${y}" r="${(r * .7).toFixed(1)}" fill="#ffd54f"/>`;
+}
+function plantSVG(stage, mood){
+  const wilt = mood === 'wilted', thirsty = mood === 'thirsty';
+  const leafC = wilt ? '#a89a4a' : thirsty ? '#7fae4e' : '#4caf50', stemC = wilt ? '#8c7f3a' : '#2e7d32';
+  const petal = wilt ? '#b07a8f' : '#ff6fa5';
+  const stemH = [0, 26, 46, 66, 82, 92, 104][stage], topY = 160 - stemH;
+  let g = '';
+  if (stage === 0) {
+    g = `<ellipse cx="100" cy="158" rx="7" ry="5" fill="#8d6e3f"/><path d="M100 154 q2 -8 8 -11" stroke="${leafC}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  } else {
+    g += `<path d="M100 160 C 96 ${160 - stemH * .4}, 104 ${160 - stemH * .7}, 100 ${topY}" stroke="${stemC}" stroke-width="${(2 + stage * .7).toFixed(1)}" fill="none" stroke-linecap="round"/>`;
+    const count = Math.min(stage * 2, 10), size = 10 + stage * 1.8;
+    for (let i = 0; i < count; i++) {
+      const y = 160 - (i + 1) * (stemH / (count + 1)), right = i % 2 === 0;
+      const rot = right ? (wilt ? 35 : -30) : (wilt ? 145 : -150);
+      g += `<path d="${leafPath(size)}" fill="${i % 3 === 1 ? stemC : leafC}" transform="translate(100 ${y.toFixed(1)}) rotate(${rot})"/>`;
+    }
+    if (stage === 1) g += `<path d="${leafPath(12)}" fill="${leafC}" transform="translate(100 ${topY}) rotate(-60)"/><path d="${leafPath(12)}" fill="${leafC}" transform="translate(100 ${topY}) rotate(-120)"/>`;
+    if (stage === 4) g += `<path d="${leafPath(9)}" fill="${stemC}" transform="translate(100 ${topY + 2}) rotate(-120)"/><path d="${leafPath(9)}" fill="${stemC}" transform="translate(100 ${topY + 2}) rotate(-60)"/><ellipse cx="100" cy="${topY - 6}" rx="6" ry="10" fill="${petal}"/>`;
+    if (stage >= 5) g += flower(100, topY - 8, 8, petal);
+    if (stage >= 6) {
+      g += `<path d="M100 ${topY + 30} Q 78 ${topY + 18} 70 ${topY + 6}" stroke="${stemC}" stroke-width="3" fill="none"/>${flower(70, topY + 4, 6, petal)}`;
+      g += `<path d="M100 ${topY + 40} Q 124 ${topY + 30} 132 ${topY + 16}" stroke="${stemC}" stroke-width="3" fill="none"/>${flower(132, topY + 14, 6, petal)}`;
+      if (!wilt) g += `<text x="58" y="${topY - 10}" font-size="12">✨</text><text x="136" y="${topY - 14}" font-size="11">💖</text>`;
+    }
+  }
+  const pot = `<path d="M62 168 L138 168 L130 212 L70 212 Z" fill="#c8693b"/><rect x="56" y="158" width="88" height="14" rx="4" fill="#d9784a"/><ellipse cx="100" cy="160" rx="40" ry="4" fill="#5d3a22"/><text x="100" y="196" text-anchor="middle" font-size="13">☀️🌙</text>`;
+  return `<svg viewBox="0 0 200 220" class="plant-svg ${wilt ? 'wilt' : ''}"><g class="sway">${g}</g>${pot}</svg>`;
+}
+function renderPlant(){
+  const el = $('#plantCard'); if (!el || !ME) return;
+  const p = S.plant;
+  if (!p) {
+    el.innerHTML = `<div class="card-h"><span>🪴 Ortak Bitkimiz</span></div><div class="plant-wrap">${plantSVG(0, 'happy')}</div>
+      <p class="mut small center" style="margin:6px 0 12px">Birlikte bir tohum ekin; sulayıp sevgi verdikçe büyüsün.</p><button class="btn green full" data-act="plant-start">🌱 Tohumu Ek</button>`;
+    return;
+  }
+  const xp = p.xp || 0, st = plantStage(xp), mood = plantMood(p), next = PLANT_STAGES[st + 1];
+  const prog = next ? Math.round((xp - PLANT_STAGES[st].xp) / (next.xp - PLANT_STAGES[st].xp) * 100) : 100;
+  const moodTxt = { happy:'😊 Mutlu', thirsty:'🥵 Susadı', wilted:'🥀 Soluyor — acil su!' }[mood];
+  const cd = k => { const c = k === 'water' ? WATER_CD : LOVE_CD, left = c - (now() - ((p[k] || {})[ME] || 0)); return left > 0 ? fmtLeft(left) + ' sonra' : 'hazır'; };
+  const ageD = Math.max(0, Math.floor((now() - (p.born || now())) / 864e5));
+  const log = toArr(p.log).slice(-3).reverse().map(l => `<span>${l.a === 'water' ? '💧' : '💕'} ${esc(nameOf(l.u))} ${l.a === 'water' ? 'suladı' : 'sevgi verdi'} · +${l.g} XP · ${fmtShort(l.ts)}</span>`).join('');
+  el.innerHTML = `<div class="card-h"><span>🪴 ${esc(p.name || 'Ortak Bitkimiz')}</span><button class="mini-btn" data-act="plant-name">✏️</button></div>
+    <div class="plant-wrap">${plantSVG(st, mood)}<div class="plant-fx" id="plantFx"></div></div>
+    <div class="plant-meta"><b>${PLANT_STAGES[st].n}</b><span class="mut small">${moodTxt} · ${ageD} günlük</span></div>
+    <div class="pbar"><i style="width:${prog}%"></i></div>
+    <div class="mut small" style="margin-bottom:12px">${next ? `${xp} XP · ${next.n} için ${next.xp - xp} XP kaldı` : `${xp} XP · En son aşamaya ulaştınız 💖`}</div>
+    <div class="row2"><button class="btn sec act-btn" data-act="water">💧 Sula<small>${cd('water')}</small></button><button class="btn sec act-btn" data-act="love">💕 Sevgi Ver<small>${cd('love')}</small></button></div>
+    <div class="plant-log">${log}</div>
+    <p class="mut small" style="margin-top:8px">İkiniz de aynı gün sularsanız +15 bonus XP 💧💧</p>`;
+}
+function plantFx(ch, up){
+  const fx = $('#plantFx'); if (!fx) return;
+  for (let i = 0; i < 7; i++) { const e = document.createElement('span'); e.textContent = ch; if (up) e.className = 'up'; e.style.left = (35 + Math.random() * 30) + '%'; e.style.animationDelay = (i * .08) + 's'; fx.appendChild(e); setTimeout(() => e.remove(), 1800); }
+}
+function plantAct(kind){
+  const p = S.plant || {}; const cd = kind === 'water' ? WATER_CD : LOVE_CD;
+  const last = (p[kind] || {})[ME] || 0;
+  if (now() - last < cd) { toast(`${kind === 'water' ? '💧 Sulamak' : '💕 Sevgi vermek'} için ${fmtLeft(cd - (now() - last))} beklemelisin`); return; }
+  const prevStage = plantStage(p.xp || 0);
+  R('plant').transaction(c => {
+    if (!c) return;
+    const t = now(); c[kind] = c[kind] || {};
+    if (t - (c[kind][ME] || 0) < cd) return;
+    c[kind][ME] = t;
+    let gain = kind === 'water' ? 10 : 5;
+    if (kind === 'water') { c.lastWater = t; const dk = dayKey(t); if (dayKey((c.water || {})[PARTNER] || 0) === dk && c.bonusDay !== dk) { gain += 15; c.bonusDay = dk; } }
+    c.xp = (c.xp || 0) + gain;
+    const log = toArr(c.log); log.push({ u:ME, a:kind, g:gain, ts:t }); c.log = log.slice(-6);
+    return c;
+  }).then(r => {
+    if (!r.committed) return;
+    plantFx(kind === 'water' ? '💧' : '💕', kind !== 'water'); vibrate(20);
+    const v = r.snapshot.val(); if (v && plantStage(v.xp) > prevStage) { toast(`🌸 Bitkiniz büyüdü: ${PLANT_STAGES[plantStage(v.xp)].n}!`); confetti(['🌱','🌸','💚','✨'], 24); }
+  });
+}
+$('#plantCard').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'plant-start') R('plant').set({ name:'Minik Duman', xp:0, born:now(), lastWater:now(), log:[{ u:ME, a:'water', g:0, ts:now() }] });
+  if (a.dataset.act === 'water') plantAct('water');
+  if (a.dataset.act === 'love') plantAct('love');
+  if (a.dataset.act === 'plant-name') openSheet(`<h3>🪴 Bitkinin Adı</h3><div class="stack"><input id="pnIn" maxlength="24" value="${esc((S.plant || {}).name || '')}"><button class="btn full" id="pnSave">Kaydet</button></div>`, b => {
+    $('#pnSave', b).onclick = () => { const v = $('#pnIn', b).value.trim(); if (v) R('plant/name').set(v); closeSheet(); };
+  });
+});
+
+/* =========================================================
+   11. ÖZEL GÜNLER
+   ========================================================= */
+const MONTHS_TR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const parseD = d => { const [y, m, dd] = String(d).split('-').map(Number); return new Date(y, m - 1, dd); };
+const today0 = () => { const t = new Date(now()); t.setHours(0, 0, 0, 0); return t; };
+const dDiff = (a, b) => Math.round((b - a) / 864e5);
+const fmtDate = d => d.getDate() + ' ' + MONTHS_TR[d.getMonth()] + ' ' + d.getFullYear();
+const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+function nextYearly(ds, from){ const o = parseD(ds); let t = new Date(from.getFullYear(), o.getMonth(), Math.min(o.getDate(), dim(from.getFullYear(), o.getMonth()))); if (t < from) t = new Date(from.getFullYear() + 1, o.getMonth(), Math.min(o.getDate(), dim(from.getFullYear() + 1, o.getMonth()))); return t; }
+function specialEvents(){
+  const T = today0(), ev = [], sp = S.special || {}, c = sp.core || {};
+  for (const u of ['arda','yagmur']) {
+    const bd = c[u + 'Bd']; if (!bd) continue;
+    const n = nextYearly(bd, T), age = n.getFullYear() - parseD(bd).getFullYear();
+    ev.push({ e:'🎂', name:`${GEN[u]} doğum günü`, sub:`${age} yaşına giriyor · ${fmtDate(n)}`, date:n, days:dDiff(T, n), key:'bd_' + u });
+  }
+  if (c.together) {
+    const st = parseD(c.together);
+    if (st <= T) {
+      const yn = nextYearly(c.together, T), yrs = yn.getFullYear() - st.getFullYear();
+      if (yrs >= 1) ev.push({ e:'💍', name:`${yrs}. yıl dönümümüz`, sub:fmtDate(yn), date:yn, days:dDiff(T, yn), key:'yd' });
+      let y = T.getFullYear(), m = T.getMonth();
+      let md = new Date(y, m, Math.min(st.getDate(), dim(y, m)));
+      if (md < T) { m++; if (m > 11) { m = 0; y++; } md = new Date(y, m, Math.min(st.getDate(), dim(y, m))); }
+      const months = (md.getFullYear() - st.getFullYear()) * 12 + md.getMonth() - st.getMonth();
+      if (months >= 1 && months % 12 !== 0) ev.push({ e:'🌙', name:`${months}. ay dönümümüz`, sub:fmtDate(md), date:md, days:dDiff(T, md), key:'md' });
+      const togetherDays = dDiff(st, T);
+      const M = [100,200,300,365,400,500,600,700,730,800,900,1000,1095,1500,2000,2500,3000].find(x => x >= togetherDays);
+      if (M) { const d = new Date(st); d.setDate(d.getDate() + M); ev.push({ e:'✨', name:`${M}. günümüz`, sub:fmtDate(d), date:d, days:dDiff(T, d), key:'ms' }); }
+    }
+  }
+  Object.entries(sp.custom || {}).forEach(([id, x]) => {
+    if (!x || !x.date) return;
+    const d = x.yearly ? nextYearly(x.date, T) : parseD(x.date); const days = dDiff(T, d);
+    if (days < 0) return;
+    ev.push({ e:x.emoji || '⭐', name:x.name || 'Özel gün', sub:fmtDate(d) + (x.yearly ? ' · her yıl' : ''), date:d, days, key:'c_' + id });
+  });
+  return ev.sort((a, b) => a.days - b.days);
+}
+function renderSpecial(){
+  const el = $('#specialCard'); if (!el || !ME) return;
+  const c = (S.special || {}).core || {};
+  if (!c.together && !c.ardaBd && !c.yagmurBd && !Object.keys((S.special || {}).custom || {}).length) {
+    el.innerHTML = `<div class="card-h"><span>📅 Özel Günlerimiz</span></div><p class="mut small" style="margin-bottom:12px">Doğum günlerinizi ve çıkma tarihinizi ekleyin; geri sayımlar, ay dönümleri ve kutlamalar burada görünsün.</p><button class="btn full" data-act="sd-edit">➕ Özel Günleri Ekle</button>`;
+    return;
+  }
+  const ev = specialEvents(), T = today0();
+  let hero = '';
+  if (c.together) { const st = parseD(c.together), n = dDiff(st, T); hero = n >= 0 ? `<div class="sd-hero"><div class="num">${n}</div><b>gündür birlikteyiz 💞</b><br><small>${fmtDate(st)} tarihinden beri</small></div>` : `<div class="sd-hero"><div class="num">${-n}</div><b>gün sonra başlıyoruz</b></div>`; }
+  const todays = ev.filter(x => x.days === 0);
+  const todayHTML = todays.map(x => `<div class="sd-today">${x.e} Bugün ${esc(x.name)}! 🎉</div>`).join('');
+  todays.forEach(x => { const k = 'dh_cel_' + x.key + '_' + dayKey(now()); try { if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); setTimeout(() => confetti(['🎂','🎉','💖','✨','🎈'], 40), 400); } } catch(e){} });
+  const rows = ev.filter(x => x.days > 0).slice(0, 5).map(x => `<div class="sd-row"><span class="e">${x.e}</span><div><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></div><span class="d">${x.days === 1 ? 'Yarın' : x.days}<small>${x.days === 1 ? '' : 'gün'}</small></span></div>`).join('');
+  el.innerHTML = `<div class="card-h"><span>📅 Özel Günlerimiz</span><button class="mini-btn" data-act="sd-edit">✏️ Düzenle</button></div>${hero}${todayHTML}${rows}`;
+}
+function openSpecialSheet(){
+  const sp = S.special || {}, c = sp.core || {};
+  const customHTML = () => Object.entries((S.special || {}).custom || {}).map(([id, x]) => `<div class="sd-custom"><b>${esc(x.emoji || '⭐')}</b><span>${esc(x.name)} · ${esc(x.date)}${x.yearly ? ' · her yıl' : ''}</span><button class="mini-btn" data-del="${esc(id)}">🗑️</button></div>`).join('') || '<div class="mut small">Henüz eklenmedi</div>';
+  openSheet(`<h3>📅 Özel Günler</h3><div class="stack sd-edit">
+    <label>☀️ Arda'nın doğum günü</label><input type="date" id="sdA" value="${esc(c.ardaBd || '')}">
+    <label>🌙 Yağmur'un doğum günü</label><input type="date" id="sdY" value="${esc(c.yagmurBd || '')}">
+    <label>💞 Çıkma tarihimiz</label><input type="date" id="sdT" value="${esc(c.together || '')}">
+    <button class="btn full" id="sdSave">Kaydet</button>
+    <div class="divider" style="margin:8px 0"></div>
+    <b>Diğer özel günler</b><div id="sdList" class="stack">${customHTML()}</div>
+    <div class="row"><input id="sdE" maxlength="2" placeholder="⭐" style="width:60px;text-align:center"><input id="sdN" maxlength="40" placeholder="Örn. İlk buluşmamız"></div>
+    <input type="date" id="sdD"><label class="chk"><input type="checkbox" id="sdYr" checked> Her yıl tekrarla</label>
+    <button class="btn sec full" id="sdAdd">➕ Ekle</button></div>`, b => {
+    $('#sdSave', b).onclick = () => { R('special/core').set({ ardaBd:$('#sdA', b).value || null, yagmurBd:$('#sdY', b).value || null, together:$('#sdT', b).value || null }); toast('Özel günler kaydedildi 💞'); closeSheet(); };
+    $('#sdAdd', b).onclick = () => {
+      const n = $('#sdN', b).value.trim(), d = $('#sdD', b).value;
+      if (!n || !d) { toast('İsim ve tarih gir'); return; }
+      R('special/custom').push({ name:n, date:d, emoji:$('#sdE', b).value.trim() || '⭐', yearly:$('#sdYr', b).checked }).then(() => { $('#sdList', b).innerHTML = customHTML(); });
+      $('#sdN', b).value = ''; $('#sdD', b).value = ''; $('#sdE', b).value = '';
+    };
+    $('#sdList', b).onclick = e => { const d = e.target.closest('[data-del]'); if (d) R('special/custom/' + d.dataset.del).remove().then(() => { $('#sdList', b).innerHTML = customHTML(); }); };
+  });
+}
+$('#specialCard').addEventListener('click', e => { if (e.target.closest('[data-act="sd-edit"]')) openSpecialSheet(); });
+
+/* =========================================================
+   12. WEBRTC – ORTAK ALTYAPI
+   ========================================================= */
+const ICE_BASE = [{ urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302'] }];
+// TURN sunucusu kodda değil, veritabanında tutulur: <oda>/config/turn = { urls, username, credential } veya bunların listesi
+function iceServers(){ const t = (S.config || {}).turn; const extra = Array.isArray(t) ? t : (t && t.urls ? [t] : []); return ICE_BASE.concat(extra); }
+async function getMedia(video, facing){
+  return navigator.mediaDevices.getUserMedia({
+    audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true },
+    video: video ? { facingMode:facing || 'user', width:{ ideal:720 }, height:{ ideal:1280 } } : false
+  });
+}
+const stopStream = st => { if (st) st.getTracks().forEach(t => t.stop()); };
+function rtcLink({ path, initiator, stream, onRemote, onState }){
+  const pc = new RTCPeerConnection({ iceServers:iceServers() });
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+  const fallback = new MediaStream();
+  pc.ontrack = e => { if (e.streams && e.streams[0]) onRemote(e.streams[0]); else { fallback.addTrack(e.track); onRemote(fallback); } };
+  pc.onconnectionstatechange = () => onState && onState(pc.connectionState);
+  const sig = R(path), mine = sig.child('ice_' + ME), theirs = sig.child('ice_' + PARTNER);
+  let closed = false, pending = [];
+  pc.onicecandidate = e => { if (e.candidate && !closed) mine.push(JSON.parse(JSON.stringify(e.candidate.toJSON()))); };
+  const addIce = c => pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+  const onIce = s => { const c = s.val(); if (!c) return; if (pc.remoteDescription) addIce(c); else pending.push(c); };
+  const flush = () => { pending.forEach(addIce); pending = []; };
+  theirs.on('child_added', onIce);
+  let descRef, onDesc;
+  if (initiator) {
+    (async () => { try { const o = await pc.createOffer(); await pc.setLocalDescription(o); if (!closed) sig.child('offer').set({ type:o.type, sdp:o.sdp }); } catch(e){ console.warn(e); } })();
+    descRef = sig.child('answer');
+    onDesc = async s => { const a = s.val(); if (!a || closed || pc.currentRemoteDescription) return; try { await pc.setRemoteDescription(a); flush(); } catch(e){ console.warn(e); } };
+  } else {
+    descRef = sig.child('offer');
+    onDesc = async s => { const o = s.val(); if (!o || closed || pc.remoteDescription) return; try { await pc.setRemoteDescription(o); flush(); const a = await pc.createAnswer(); await pc.setLocalDescription(a); if (!closed) sig.child('answer').set({ type:a.type, sdp:a.sdp }); } catch(e){ console.warn(e); } };
+  }
+  descRef.on('value', onDesc);
+  return { pc, close(){ closed = true; theirs.off('child_added', onIce); descRef.off('value', onDesc); try { pc.close(); } catch(e){} } };
+}
+let AC = null;
+function audioCtx(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch(e){} return AC; }
+function speakMeter(stream, cb){
+  try {
+    const ac = audioCtx(); if (!ac || !stream.getAudioTracks().length) return () => {};
+    const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 512; src.connect(an);
+    const d = new Uint8Array(an.fftSize);
+    const iv = setInterval(() => { an.getByteTimeDomainData(d); let sum = 0; for (const v of d) { const x = (v - 128) / 128; sum += x * x; } cb(Math.sqrt(sum / d.length) > 0.035); }, 120);
+    return () => { clearInterval(iv); try { src.disconnect(); } catch(e){} cb(false); };
+  } catch(e) { return () => {}; }
+}
+let toneIv = null;
+function playTone(kind){
+  stopTone();
+  const beep = () => {
+    const ac = audioCtx(); if (ac) try {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.frequency.value = kind === 'ring' ? 784 : kind === 'join' ? 660 : 425; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'join' ? 0.25 : 0.9));
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 1);
+    } catch(e){}
+    if (kind === 'ring') vibrate([500, 300, 500]);
+  };
+  beep();
+  if (kind === 'ring' || kind === 'back') toneIv = setInterval(beep, kind === 'ring' ? 2200 : 3000);
+}
+function stopTone(){ clearInterval(toneIv); toneIv = null; vibrate(0); }
+const playEl = (el, st) => { el.srcObject = st; const pr = el.play(); if (pr) pr.catch(() => {}); };
+
+/* =========================================================
+   13. SESLİ / GÖRÜNTÜLÜ ARAMA
+   ========================================================= */
+let CALL = null, INCOMING = null;
+async function startCall(type){
+  if (CALL || INCOMING) return;
+  if (VOICE) { toast('Önce ses odasından çık'); return; }
+  if (!window.RTCPeerConnection || !navigator.mediaDevices) { toast('Bu tarayıcı aramayı desteklemiyor'); return; }
+  let local;
+  try { local = await getMedia(type === 'video'); } catch(e) { toast(type === 'video' ? 'Kamera ve mikrofon izni gerekli' : 'Mikrofon izni gerekli'); return; }
+  const id = rid() + rid();
+  CALL = { id, type, role:'caller', local, state:'ringing', facing:'user', muted:false, camOff:false };
+  await R('callsig').remove().catch(() => {});
+  if (!CALL || CALL.id !== id) { stopStream(local); return; }
+  R('call').set({ id, from:ME, to:PARTNER, type, state:'ringing', ts:TS });
+  R('call').onDisconnect().update({ state:'ended' });
+  CALL.link = rtcLink({ path:'callsig/' + id, initiator:true, stream:local, onRemote:onCallRemote, onState:onCallConn });
+  playTone('back');
+  CALL.timeout = setTimeout(() => { if (CALL && CALL.id === id && CALL.state === 'ringing') { R('call').update({ state:'missed' }); toast(`${nameOf(PARTNER)} cevap vermedi`); endCall(false); } }, 45000);
+  showCallScreen();
+}
+function onCallRemote(st){ if (!CALL) return; CALL.remote = st; if (CALL.type === 'video') playEl($('#remoteVideo'), st); else playEl($('#remoteAudio'), st); }
+function onCallConn(state){
+  if (!CALL) return;
+  CALL.conn = state;
+  if (state === 'failed') { toast('Bağlantı kurulamadı — ağ engeli olabilir'); endCall(true); return; }
+  updateCallUI();
+}
+function onCallData(c){
+  S.call = c;
+  if (INCOMING && (!c || c.id !== INCOMING.id || c.state !== 'ringing')) { INCOMING = null; stopTone(); if (!CALL) hideCallScreen(); }
+  if (!c) { if (CALL) endCall(false); return; }
+  if (!CALL) {
+    if (c.to === ME && c.state === 'ringing' && Math.abs(now() - (c.ts || 0)) < 45000 && !INCOMING) showIncoming(c);
+    return;
+  }
+  if (c.id !== CALL.id) return;
+  if (c.state === 'accepted' && CALL.role === 'caller' && CALL.state !== 'active') { CALL.state = 'active'; CALL.startedAt = Date.now(); stopTone(); clearTimeout(CALL.timeout); updateCallUI(); }
+  if (['ended','declined','cancelled','missed'].includes(c.state)) { if (c.state === 'declined' && CALL.role === 'caller') toast('Arama reddedildi'); endCall(false); }
+}
+function showIncoming(c){
+  INCOMING = c;
+  if (VOICE) toast(`📞 ${nameOf(c.from)} arıyor`);
+  playTone('ring');
+  showCallScreen();
+}
+async function acceptCall(){
+  const c = INCOMING; if (!c) return;
+  INCOMING = null; stopTone();
+  if (VOICE) leaveVoice();
+  let local;
+  try { local = await getMedia(c.type === 'video'); } catch(e) { toast('Mikrofon/kamera izni gerekli'); R('call').update({ state:'declined' }); hideCallScreen(); return; }
+  CALL = { id:c.id, type:c.type, role:'callee', local, state:'active', startedAt:Date.now(), facing:'user', muted:false, camOff:false };
+  CALL.link = rtcLink({ path:'callsig/' + c.id, initiator:false, stream:local, onRemote:onCallRemote, onState:onCallConn });
+  R('call').update({ state:'accepted' });
+  R('call').onDisconnect().update({ state:'ended' });
+  showCallScreen();
+}
+function declineCall(){ if (!INCOMING) return; R('call').update({ state:'declined' }); INCOMING = null; stopTone(); hideCallScreen(); }
+function endCall(byMe){
+  if (!CALL) { if (!INCOMING) hideCallScreen(); return; }
+  const c = CALL; CALL = null;
+  clearTimeout(c.timeout); stopTone();
+  if (byMe) R('call').update({ state:c.state === 'active' ? 'ended' : (c.role === 'caller' ? 'cancelled' : 'declined') });
+  R('call').onDisconnect().cancel();
+  if (c.role === 'caller' && !c.logged) { c.logged = true; const dur = c.startedAt ? (Date.now() - c.startedAt) / 1000 : 0; sendMsg({ type:'call', callType:c.type, callDur:Math.round(dur), callMissed:!c.startedAt, text:'' }, { noReply:true }); }
+  if (c.link) c.link.close();
+  stopStream(c.local);
+  $('#remoteVideo').srcObject = null; $('#remoteAudio').srcObject = null; $('#localVideo').srcObject = null;
+  hideCallScreen();
+  if (c.role === 'caller') setTimeout(() => R('callsig/' + c.id).remove(), 2000);
+}
+function showCallScreen(){ $('#callScreen').classList.remove('hidden'); updateCallUI(); }
+function hideCallScreen(){ $('#callScreen').classList.add('hidden'); $('#callScreen').className = 'call-screen hidden'; }
+function updateCallUI(){
+  const scr = $('#callScreen'); if (scr.classList.contains('hidden')) return;
+  const c = CALL, inc = INCOMING, type = c ? c.type : inc ? inc.type : 'audio';
+  const who = c ? PARTNER : inc ? inc.from : PARTNER;
+  scr.className = 'call-screen ' + (type === 'video' ? 'video ' : '') + (c && type === 'video' ? 'cam ' : '') + (c && c.state === 'active' ? 'live' : '');
+  $('#callAv').innerHTML = avatar(who, 'xl');
+  $('#callName').textContent = nameOf(who);
+  let status = '';
+  if (inc && !c) status = type === 'video' ? '📹 Görüntülü arama geliyor…' : '📞 Sesli arama geliyor…';
+  else if (c && c.state === 'ringing') status = 'Çalıyor…';
+  else if (c) status = (c.conn && c.conn !== 'connected' ? (c.conn === 'disconnected' ? 'Bağlantı zayıf… ' : 'Bağlanıyor… ') : '') + fmtDur((Date.now() - c.startedAt) / 1000);
+  $('#callStatus').textContent = status;
+  if (c && c.type === 'video' && $('#localVideo').srcObject !== c.local) playEl($('#localVideo'), c.local);
+  const acts = $('#callActions');
+  const sig = (inc && !c ? 'inc' : 'act') + (c ? [c.muted, c.camOff, c.type].join() : '');
+  if (acts.dataset.sig === sig) return;
+  acts.dataset.sig = sig;
+  if (inc && !c) acts.innerHTML = `<button class="end" data-c="decline">✖️</button><button class="acc" data-c="accept">${type === 'video' ? '📹' : '📞'}</button>`;
+  else if (c) acts.innerHTML = `<button data-c="mute" class="${c.muted ? 'off' : ''}">${c.muted ? '🔇' : '🎙️'}</button>${c.type === 'video' ? `<button data-c="cam" class="${c.camOff ? 'off' : ''}">${c.camOff ? '🚫' : '📷'}</button><button data-c="flip">🔄</button>` : ''}<button class="end" data-c="end">📵</button>`;
+}
+$('#callActions').addEventListener('click', async e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  const k = b.dataset.c, c = CALL;
+  if (k === 'accept') acceptCall();
+  if (k === 'decline') declineCall();
+  if (k === 'end') endCall(true);
+  if (k === 'mute' && c) { c.muted = !c.muted; c.local.getAudioTracks().forEach(t => t.enabled = !c.muted); updateCallUI(); }
+  if (k === 'cam' && c) { c.camOff = !c.camOff; c.local.getVideoTracks().forEach(t => t.enabled = !c.camOff); updateCallUI(); }
+  if (k === 'flip' && c && c.link) {
+    try {
+      c.facing = c.facing === 'environment' ? 'user' : 'environment';
+      const ns = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:c.facing } });
+      const nt = ns.getVideoTracks()[0];
+      const sender = c.link.pc.getSenders().find(x => x.track && x.track.kind === 'video');
+      if (sender) await sender.replaceTrack(nt);
+      const old = c.local.getVideoTracks()[0]; if (old) { c.local.removeTrack(old); old.stop(); }
+      c.local.addTrack(nt); $('#localVideo').style.transform = c.facing === 'user' ? 'scaleX(-1)' : 'none';
+      $('#localVideo').srcObject = null; playEl($('#localVideo'), c.local);
+    } catch(err) { toast('Kamera değiştirilemedi'); }
+  }
+});
+
+/* =========================================================
+   14. SES ODASI (Discord tarzı)
+   ========================================================= */
+let VOICE = null;
+const SPEAKING = {};
+function setSpeaking(u, on){ if (SPEAKING[u] === on) return; SPEAKING[u] = on; $$(`.vc-av[data-u="${u}"]`).forEach(e => e.classList.toggle('speaking', on)); }
+async function joinVoice(){
+  if (VOICE) return;
+  if (CALL || INCOMING) { toast('Önce aramayı bitir'); return; }
+  if (!window.RTCPeerConnection || !navigator.mediaDevices) { toast('Bu tarayıcı sesli sohbeti desteklemiyor'); return; }
+  let local; try { local = await getMedia(false); } catch(e) { toast('Mikrofon izni gerekli'); return; }
+  VOICE = { sid:rid(), local, muted:false, linkId:null };
+  const r = R('voice/members/' + ME); r.onDisconnect().remove(); r.set({ sid:VOICE.sid, muted:false, ts:TS });
+  VOICE.stopLocal = speakMeter(local, on => setSpeaking(ME, on && VOICE && !VOICE.muted));
+  playTone('join'); renderVoiceUI(); syncVoiceLink();
+}
+function leaveVoice(){
+  if (!VOICE) return;
+  const v = VOICE; VOICE = null;
+  if (v.link) v.link.close();
+  if (v.stopLocal) v.stopLocal(); if (v.stopRemote) v.stopRemote();
+  stopStream(v.local);
+  const r = R('voice/members/' + ME); r.onDisconnect().cancel(); r.remove();
+  $('#voiceAudio').srcObject = null;
+  playTone('join'); renderVoiceUI();
+}
+function toggleVoiceMute(){
+  if (!VOICE) return;
+  VOICE.muted = !VOICE.muted;
+  VOICE.local.getAudioTracks().forEach(t => t.enabled = !VOICE.muted);
+  R('voice/members/' + ME + '/muted').set(VOICE.muted);
+  renderVoiceUI();
+}
+function syncVoiceLink(){
+  if (!VOICE) return;
+  const m = S.voice || {}, a = m.arda, y = m.yagmur;
+  const ok = a && y && a.sid && y.sid && m[ME] && m[ME].sid === VOICE.sid;
+  const id = ok ? a.sid + '_' + y.sid : null;
+  if (VOICE.linkId === id) return;
+  if (VOICE.link) { VOICE.link.close(); VOICE.link = null; }
+  if (VOICE.stopRemote) { VOICE.stopRemote(); VOICE.stopRemote = null; }
+  $('#voiceAudio').srcObject = null;
+  VOICE.linkId = id; VOICE.conn = null;
+  if (!id) { renderVoiceUI(); return; }
+  const initiator = ME === 'arda';
+  const start = () => {
+    if (!VOICE || VOICE.linkId !== id) return;
+    VOICE.link = rtcLink({ path:'voice/sig/' + id, initiator, stream:VOICE.local,
+      onRemote: st => { if (!VOICE) return; playEl($('#voiceAudio'), st); if (VOICE.stopRemote) VOICE.stopRemote(); VOICE.stopRemote = speakMeter(st, on => setSpeaking(PARTNER, on)); },
+      onState: st => { if (VOICE) { VOICE.conn = st; renderVoiceUI(); } } });
+  };
+  if (initiator) R('voice/sig').remove().then(start, start); else start();
+  renderVoiceUI();
+}
+function renderVoiceUI(){ renderVoiceCard(); renderVoiceBar(); }
+function renderVoiceCard(){
+  const el = $('#voiceCard'); if (!el || !ME) return;
+  const m = S.voice || {}, us = ['arda','yagmur'].filter(u => m[u]);
+  const members = us.length ? us.map(u => `<div class="vc-m"><div class="vc-av ${SPEAKING[u] ? 'speaking' : ''}" data-u="${u}">${avatar(u, 'md')}</div>${m[u].muted ? '<span class="vc-mute">🔇</span>' : ''}<span>${u === ME ? 'Sen' : esc(nameOf(u))}</span></div>`).join('') : '<div class="vc-empty">Oda boş — istediğin an gir, sesini duyarsın.</div>';
+  let st = '';
+  if (VOICE) st = us.length < 2 ? `${nameOf(PARTNER)} bekleniyor…` : (VOICE.conn === 'connected' ? '🔗 Bağlısınız' : 'Bağlanıyor…');
+  else if (m[PARTNER]) st = `🎧 ${nameOf(PARTNER)} odada, seni bekliyor`;
+  el.innerHTML = `<div class="card-h"><span>🎧 Ses Odamız</span><small>${esc(st)}</small></div><div class="vc-members">${members}</div>
+    <div class="vc-btns">${VOICE ? `<button class="btn sec" data-v="mute" style="flex:1">${VOICE.muted ? '🔇 Sesi Aç' : '🎙️ Sustur'}</button><button class="btn danger" data-v="leave" style="flex:1">📴 Ayrıl</button>` : `<button class="btn green full" data-v="join">🎧 Odaya Katıl</button>`}</div>`;
+}
+function renderVoiceBar(){
+  const bar = $('#voiceBar');
+  const onHub = $('#hub').classList.contains('active');
+  if (!VOICE || onHub) { bar.classList.add('hidden'); return; }
+  const both = (S.voice || {})[PARTNER];
+  bar.innerHTML = `<i class="vb-dot"></i><span>Ses odası · ${both ? esc(nameOf(PARTNER)) + ' ile' : 'yalnızsın'}</span><button data-v="mute">${VOICE.muted ? '🔇' : '🎙️'}</button><button data-v="leave">📴</button>`;
+  bar.classList.remove('hidden');
+}
+function voiceClick(e){ const b = e.target.closest('[data-v]'); if (!b) return; ({ join:joinVoice, leave:leaveVoice, mute:toggleVoiceMute })[b.dataset.v](); }
+$('#voiceCard').addEventListener('click', voiceClick);
+$('#voiceBar').addEventListener('click', voiceClick);
+let lastVoiceMembers = null;
+function onVoiceMembers(v){
+  const prev = lastVoiceMembers; S.voice = v || {}; lastVoiceMembers = S.voice;
+  if (prev && !prev[PARTNER] && S.voice[PARTNER]) { toast(`🎧 ${nameOf(PARTNER)} ses odasına girdi`); if (VOICE) playTone('join'); }
+  if (prev && prev[PARTNER] && !S.voice[PARTNER] && VOICE) toast(`${nameOf(PARTNER)} ses odasından ayrıldı`);
+  syncVoiceLink(); renderVoiceUI();
+}
+window.addEventListener('pagehide', () => { try { leaveVoice(); if (CALL) endCall(true); } catch(e){} });
+
 /* =========================================================
    9. AÇILIŞ
    ========================================================= */
 (function boot(){
-  let saved = null; try { saved = localStorage.getItem('dh_user'); } catch(e){}
-  if (saved && USERS[saved]) startApp(saved);
+  try { localStorage.removeItem('dh_user'); } catch(e){}
+  $('#login').style.visibility = 'hidden';
+  auth.onAuthStateChanged(user => {
+    $('#login').style.visibility = '';
+    if (!user) { if (APP_STARTED) location.reload(); return; }
+    const u = userFromEmail(user.email);
+    if (!u) { $('#lerr').textContent = 'Bu hesap bu uygulamada tanımlı değil.'; auth.signOut(); return; }
+    startApp(u);
+  });
 })();
 </script>
 </body>
